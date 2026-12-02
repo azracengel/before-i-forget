@@ -1,0 +1,265 @@
+
+# Product Requirements Document — Before I Forget
+
+## Product Overview
+
+Before I Forget is an AI-powered family memory archive that helps people discover, collect, and preserve the life stories of their loved ones.
+
+Every life has a story worth remembering.
+
+## Target User
+
+I am building this application for myself, Azra Çengel, an international student from Turkey studying at Babson College.
+
+I want to preserve the memories of my family members and learn more about their childhoods, dreams, traditions, and life experiences.
+
+## Problem
+
+People often want to learn more about their loved ones but do not know what questions to ask or how to preserve their answers.
+
+Before I Forget encourages meaningful conversations and provides an organized space to preserve those memories.
+
+## User Journey
+
+1. The user opens the application.
+2. The user creates a family member profile.
+3. The user selects a family member and memory category.
+4. The AI generates five personalized interview questions.
+5. The user answers one question at a time.
+6. Each completed answer is saved in the memory archive.
+7. The user can leave and resume the interview later.
+8. The user can view, edit, delete, and filter saved memories.
+9. The user selects memories to include in a life story.
+10. The AI generates a first-person memoir.
+11. The user reviews, edits, and saves the memoir.
+
+## Core Features
+
+### 1. Family Member Profiles
+
+Users can create, edit, and delete multiple family member profiles.
+
+Each profile contains:
+
+- Name
+- Relationship
+- Optional background information
+
+### 2. Guided AI Interviews
+
+Users select a family member and a memory category.
+
+Available categories:
+
+- Childhood
+- Family traditions
+- Dreams and aspirations
+- Relationships
+- Life experiences
+- Life lessons
+- Legacy
+
+The AI generates five open-ended questions using the selected category, family member's background, and relevant saved memories.
+
+Only one question is displayed at a time.
+
+The user can save an answer and continue or skip a question.
+
+The application displays the current question number and interview progress.
+
+Interview questions, saved answers, and progress are stored automatically so the user can continue later in the same browser.
+
+### 3. Memory Archive
+
+Users can:
+
+- View saved memories.
+- Filter memories by family member and category.
+- Edit saved answers.
+- Delete memories after confirming the action.
+
+Memories are created through guided interviews rather than through a separate manual memory form.
+
+### 4. AI Memoir Generator
+
+Users select saved memories belonging to one family member.
+
+The AI organizes the selected memories into a meaningful first-person memoir.
+
+The AI must not invent events, dates, names, emotions, or personal experiences.
+
+The generated memoir is clearly labeled as an AI-generated draft.
+
+Users can review, edit, and save the memoir.
+
+### 5. Persistent Data
+
+Profiles, interviews, memories, and saved memoirs are stored using localStorage.
+
+Information remains available after refreshing or reopening the application in the same browser.
+
+The application does not require an account or login.
+
+## Product Decisions From the AI Interview
+
+### Decision 1: Guided Interview
+
+I chose to display one question at a time instead of displaying all five questions together.
+
+I want the experience to feel like a personal conversation rather than a questionnaire.
+
+### Decision 2: Written Memories Only
+
+I chose written memories instead of written memories with photographs.
+
+This keeps the initial application manageable and allows me to focus on making the core features reliable.
+
+### Decision 3: First-Person Memoir
+
+I chose first-person memoirs instead of third-person biographies.
+
+I think this format feels more personal because the story reads as though the family member is telling it themselves.
+
+The memoir will be labeled as an AI-generated draft rather than an exact transcript of the person's words.
+
+### Decision 4: Resume Unfinished Interviews
+
+I chose to save interview progress so users can return later.
+
+Meaningful conversations should not feel rushed, and users may need multiple sessions to complete an interview.
+
+### Decision 5: Guided Interviews Only
+
+I chose to create memories through guided interviews rather than adding a separate manual memory form.
+
+I want the AI interview to remain the central experience of the application.
+
+## AI Requirements
+
+The AI must:
+
+- Generate exactly five open-ended interview questions.
+- Personalize questions using the provided family member information.
+- Respect the selected memory category.
+- Avoid repeating previously answered questions.
+- Avoid unsupported assumptions.
+- Use only supplied memories when generating memoirs.
+- Avoid inventing personal information.
+- Use a warm and respectful tone.
+
+The AI will be called through a server-side Vercel function.
+
+The API key must remain in Vercel environment variables and must never appear in the repository.
+
+The deployed application will use a personal API key with a credit limit, not the Babson class key.
+
+## Data and Privacy
+
+The application stores:
+
+- Family member profiles
+- Interview questions
+- Interview progress
+- Written memories
+- Memory categories
+- Recording dates
+- Generated memoirs
+
+Data is stored locally in the user's browser.
+
+The application will explain that selected information is sent to an external AI service when generating questions or memoirs.
+
+Users should only share information they have permission to share.
+
+Local storage is not encrypted, synchronized, or backed up by the application.
+
+## Application States
+
+### Empty
+
+Display a welcome message and a button to create the first family member profile.
+
+### In Use
+
+Display existing profiles, active interviews, saved memories, and saved memoirs.
+
+### Invalid Input
+
+Display clear validation messages when required information is missing.
+
+Do not save blank profiles or blank memories.
+
+Do not generate a memoir without selected memories.
+
+### Loading
+
+Display a loading message while waiting for the AI.
+
+Disable the corresponding generation button to prevent duplicate requests.
+
+### Error
+
+Display a helpful error message and a retry option when an AI request fails.
+
+Do not delete existing memories or interview progress.
+
+### Long Answer
+
+Display long memoirs in a readable format without horizontal scrolling or overlapping elements.
+
+## Acceptance Criteria
+
+- Users can create, edit, and delete profiles.
+- AI generates five personalized questions.
+- Users can answer or skip interview questions.
+- Interview progress survives a page refresh.
+- Users can edit, delete, and filter memories.
+- Users can generate, edit, and save memoirs.
+- Missing inputs display validation messages.
+- Failed AI requests display an error and allow retrying.
+- Long responses remain readable.
+- The application works on phones and laptops.
+- The live website is accessible without signing in.
+- Every fetch uses try/catch and checks response.ok.
+- No API keys appear in the repository.
+
+## User Testing Plan
+
+Since I am building this application for myself, I will ask another person to use the deployed application while I observe without helping.
+
+I will ask them to create a profile, generate interview questions, save a memory, and generate a memoir.
+
+I will record what they tried and where they struggled.
+
+I will make at least one improvement based on their actual experience and link the corresponding commit in README.md.
+
+## Later List
+
+The following features are outside the initial project scope:
+
+- Family photograph uploads
+- Voice recordings
+- Downloadable memoir books
+- Sharing memories with family members
+- User accounts
+- Cross-device synchronization
+- Manually adding memories outside guided interviews
+
+New feature ideas will be added here before they are implemented.
+
+## Technology
+
+- HTML for page structure
+- CSS for styling and responsive design
+- JavaScript for application functionality
+- localStorage for persistent data
+- OpenRouter for AI generation
+- Vercel for deployment and server-side API requests
+
+No additional frameworks are planned for the initial version.
+
+## Definition of Done
+
+The application is complete when the core features work on the deployed website, every planned state and AI test has been verified, a real user has tested it, and an improvement has been made based on that user's experience.
+
+All final test results and user testing evidence will be documented in README.md.
