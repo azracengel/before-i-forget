@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Preserve the stories and memories of the people you love.">
+    <title>Before I Forget</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <header class="site-header">
+        <a href="#home" class="logo">Before I Forget.</a>
+
+        <nav aria-label="Main navigation">
+            <a href="#home">Home</a>
+            <a href="#family">My Family</a>
+            <a href="#interview">Interview</a>
+            <a href="#archive">Archive</a>
+            <a href="#memoirs">Memoirs</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <section id="home" class="hero">
+            <p class="eyebrow">THE STORIES THAT MAKE US</p>
+
+            <h1>Before I Forget.</h1>
+
+            <p class="tagline">
+                Every life has a story worth remembering.
+            </p>
+
+            <p class="hero-description">
+                A place for the memories we never want to lose,
+                the stories we haven't heard, and the people
+                we carry in our hearts.
+            </p>
+
+            <a href="#family" class="button">
+                Begin a Story
+            </a>
+
+            <p class="hero-note">
+                Because one day, the little things will be the big things.
+            </p>
+        </section>
+
+        <section class="introduction">
+            <p class="eyebrow">OUR PURPOSE</p>
+
+            <h2>There is so much we still don't know.</h2>
+
+            <p>
+                What were our grandparents like when they were young?
+                What did our parents dream of becoming?
+                What moments shaped the people we love?
+            </p>
+
+            <p>
+                Before I Forget helps you ask meaningful questions,
+                preserve precious memories, and turn them into
+                stories that can be remembered for generations.
+            </p>
+        </section>
+
+        <section id="family" class="content-section">
+
+            <p class="eyebrow">CHAPTER ONE</p>
+            <h2>Your Family</h2>
+
+            <p>
+                Start with someone whose story you would love to preserve.
+            </p>
+
+            <form id="profile-form" class="paper-card">
+
+                <h3>Add a loved one</h3>
+
+                <label for="name">Name</label>
+                <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    placeholder="Their name"
+                    required
+                >
+
+                <label for="relationship">Relationship</label>
+                <select id="relationship" name="relationship" required>
+                    <option value="">Choose a relationship</option>
+                    <option>Mother</option>
+                    <option>Father</option>
+                    <option>Grandmother</option>
+                    <option>Grandfather</option>
+                    <option>Sibling</option>
+                    <option>Friend</option>
+                    <option>Other</option>
+                </select>
+
+                <label for="background">
+                    A little about them (optional)
+                </label>
+
+                <textarea
+                    id="background"
+                    name="background"
+                    rows="4"
+                    placeholder="Where they grew up, what they love, or anything you would like to remember..."
+                ></textarea>
+
+                <button type="submit">
+                    Save Family Member
+                </button>
+
+                <p id="profile-message" role="status"></p>
+
+            </form>
+
+            <div id="family-list" class="card-grid">
+                <div class="empty-state">
+                    <h3>Every story starts somewhere.</h3>
+                    <p>
+                        Add your first family member to begin
+                        preserving their story.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="interview" class="content-section">
+
+            <p class="eyebrow">CHAPTER TWO</p>
+            <h2>Meaningful Conversations</h2>
+
+            <p>
+                Discover the stories you have never thought to ask about.
+            </p>
+
+            <div class="paper-card">
+
+                <label for="interview-person">
+                    Who would you like to interview?
+                </label>
+
+                <select id="interview-person">
+                    <option value="">Select a family member</option>
+                </select>
+
+                <label for="category">What would you like to explore?</label>
+
+                <select id="category">
+                    <option>Childhood</option>
+                    <option>Family traditions</option>
+                    <option>Dreams and aspirations</option>
+                    <option>Relationships</option>
+                    <option>Life experiences</option>
+                    <option>Life lessons</option>
+                    <option>Legacy</option>
+                </select>
+
+                <label for="question-count">
+                    How many questions?
+                </label>
+
+                <select id="question-count">
+                    <option value="3">3 — A little conversation</option>
+                    <option value="5" selected>5 — A meaningful moment</option>
+                    <option value="10">10 — A deeper conversation</option>
+                </select>
+
+                <p class="privacy-note">
+                    When generating questions, selected family information
+                    may be sent to an external AI service. Only share
+                    information you have permission to share.
+                </p>
+
+                <button id="generate-questions" type="button" disabled>
+                    Generate Interview Questions
+                </button>
+
+                <p id="interview-message" role="status">
+                    Interview generation is not connected yet.
+                </p>
+
+                <div id="interview-area"></div>
+
+            </div>
+
+        </section>
+
+        <section id="archive" class="content-section">
+
+            <p class="eyebrow">CHAPTER THREE</p>
+            <h2>The Memory Archive</h2>
+
+            <p>
+                The little moments that deserve to be remembered.
+            </p>
+
+            <div id="memory-list" class="card-grid">
+                <div class="empty-state">
+                    <h3>Your memories will live here.</h3>
+                    <p>
+                        Complete an interview question to save
+                        your first memory.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="memoirs" class="content-section">
+
+            <p class="eyebrow">CHAPTER FOUR</p>
+            <h2>A Life Worth Remembering</h2>
+
+            <p>
+                Bring individual memories together into
+                a meaningful first-person memoir.
+            </p>
+
+            <div class="paper-card">
+
+                <label for="memoir-person">
+                    Whose story would you like to tell?
+                </label>
+
+                <select id="memoir-person">
+                    <option value="">Select a family member</option>
+                </select>
+
+                <div id="memoir-memories"></div>
+
+                <p class="privacy-note">
+                    Selected memories will be sent to an external AI
+                    service when generating a memoir.
+                </p>
+
+                <button id="generate-memoir" type="button" disabled>
+                    Generate Memoir
+                </button>
+
+                <p id="memoir-message" role="status">
+                    Memoir generation is not connected yet.
+                </p>
+
+                <div id="memoir-output"></div>
+
+            </div>
+
+            <div id="saved-memoirs"></div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <h2>Before I Forget.</h2>
+
+        <p>
+            For the people we love and the stories we never want to lose.
+        </p>
+
+        <p class="privacy-note">
+            Saved information stays in this browser.
+            Clearing browser data may delete your archive.
+        </p>
+
+        <p>Created by Azra Çengel · 2026</p>
+    </footer>
+
+</body>
+</html>
