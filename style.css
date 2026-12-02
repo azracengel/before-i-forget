@@ -285,3 +285,81 @@ footer h2 {
         scroll-behavior: auto;
     }
 }
+
+
+/* Family profile cards */
+
+.profile-card {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.profile-initials {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #EADDD5;
+    color: var(--burgundy);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Georgia, serif;
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.profile-card h3 {
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+}
+
+.profile-background {
+    color: var(--muted);
+    white-space: pre-wrap;
+}
+
+.memory-count {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: auto;
+    padding-top: 15px;
+}
+
+.profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    margin-top: 12px;
+}
+
+.profile-actions button {
+    flex: 1;
+    font-size: 14px;
+}
+
+.delete-button {
+    background: transparent;
+    color: #9B2525;
+    border: 1px solid #D8CDBD;
+}
+
+.delete-button:hover {
+    background: #F5E5E5;
+}
+
+#cancel-edit {
+    margin-left: 10px;
+}
+
+@media (max-width: 600px) {
+    .profile-actions button {
+        width: auto;
+    }
+
+    #cancel-edit {
+        margin-left: 0;
+    }
+}
