@@ -1038,3 +1038,434 @@ interviewObserver.observe(interviewArea, {
 
 updateArchiveFilters();
 renderArchive();
+
+
+// AI Memoir Generator
+
+const memoirMemories =
+    document.getElementById("memoir-memories");
+
+const generateMemoirButton =
+    document.getElementById("generate-memoir");
+
+const memoirMessage =
+    document.getElementById("memoir-message");
+
+const memoirOutput =
+    document.getElementById("memoir-output");
+
+const savedMemoirsContainer =
+    document.getElementById("saved-memoirs");
+
+const MEMOIR_KEY = "before-i-forget-memoirs";
+
+let savedMemoirs = loadMemoirs();
+let memoirBusy = false;
+
+function loadMemoirs() {
+    try {
+        const data = JSON.parse(
+            localStorage.getItem(MEMOIR_KEY)
+        );
+
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function saveMemoirs(nextMemoirs) {
+    try {
+        localStorage.setItem(
+            MEMOIR_KEY,
+            JSON.stringify(nextMemoirs)
+        );
+
+        savedMemoirs = nextMemoirs;
+        return true;
+
+    } catch (error) {
+        showMemoirMessage(
+            "Your memoir could not be saved.",
+            "error"
+        );
+
+        return false;
+    }
+}
+
+function showMemoirMessage(message, type = "success") {
+    memoirMessage.textContent = message;
+    memoirMessage.className = type + "-message";
+}
+
+function renderMemoirMemories() {
+    const selectedIds = new Set(
+        Array.from(
+            memoirMemories.querySelectorAll("input:checked")
+        ).map(input => input.value)
+    );
+
+    memoirMemories.replaceChildren();
+
+    const memories = interviewData.memories.filter(
+        memory => memory.profileId === memoirPerson.value
+    );
+
+    if (memories.length === 0) {
+        const message = document.createElement("p");
+
+        message.textContent = memoirPerson.value
+            ? "Save some memories before creating a memoir."
+            : "Select a family member to see their memories.";
+
+        memoirMemories.appendChild(message);
+        return;
+    }
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = "Choose memories to include";
+
+    memoirMemories.appendChild(heading);
+
+    memories.forEach(function (memory) {
+
+        const label = document.createElement("label");
+        label.className = "memoir-memory-option";
+
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.value = memory.id;
+        checkbox.checked = selectedIds.has(memory.id);
+        checkbox.disabled = memoirBusy;
+
+        const text = document.createElement("span");
+
+        text.textContent =
+            memory.category + " — " + memory.answer;
+
+        label.append(checkbox, text);
+
+        memoirMemories.appendChild(label);
+    });
+}
+
+memoirPerson.addEventListener(
+    "change",
+    renderMemoirMemories
+);
+
+generateMemoirButton.disabled = false;
+memoirMessage.textContent = "";
+
+generateMemoirButton.addEventListener(
+    "click",
+    async function () {
+
+        const profile = profiles.find(
+            p => p.id === memoirPerson.value
+        );
+
+        if (!profile) {
+            showMemoirMessage(
+                "Please select a family member.",
+                "error"
+            );
+            return;
+        }
+
+        const selectedIds = Array.from(
+            memoirMemories.querySelectorAll(
+                "input:checked"
+            )
+        ).map(input => input.value);
+
+        const memories = interviewData.memories.filter(
+            memory =>
+                memory.profileId === profile.id &&
+                selectedIds.includes(memory.id)
+        );
+
+        if (memories.length === 0) {
+            showMemoirMessage(
+                "Please select at least one memory.",
+                "error"
+            );
+            return;
+        }
+
+        if (
+            memoirOutput.querySelector("textarea") &&
+            !window.confirm("Replace your current memoir draft?")
+        ) return;
+
+        memoirBusy = true;
+        generateMemoirButton.disabled = true;
+        memoirPerson.disabled = true;
+        memoirMemories.inert = true;
+        memoirOutput.inert = true;
+
+        generateMemoirButton.textContent =
+            "Writing their story...";
+
+        showMemoirMessage(
+            "Bringing these memories together into a story..."
+        );
+
+        try {
+            const response = await fetch("/api/ask", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    action: "memoir",
+                    profile: profile,
+                    memories: memories
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    "AI request failed: " + response.status
+                );
+            }
+
+            const data = await response.json();
+
+            if (
+                typeof data.memoir !== "string" ||
+                !data.memoir.trim()
+            ) {
+                throw new Error("Invalid memoir response.");
+            }
+
+            if (!profiles.some(p => p.id === profile.id)) {
+                throw new Error("Family profile no longer exists.");
+            }
+
+            displayMemoirDraft(
+                profile,
+                data.memoir,
+                selectedIds
+            );
+
+            showMemoirMessage(
+                "Your memoir draft is ready. Review and edit it before saving."
+            );
+
+        } catch (error) {
+            console.error(error);
+
+            showMemoirMessage(
+                "We couldn't generate your memoir. Please try again.",
+                "error"
+            );
+
+        } finally {
+            memoirBusy = false;
+            generateMemoirButton.disabled = false;
+            memoirPerson.disabled = false;
+            memoirMemories.inert = false;
+            memoirOutput.inert = false;
+
+            generateMemoirButton.textContent =
+                "Generate Memoir";
+
+            renderMemoirMemories();
+        }
+    }
+);
+
+function displayMemoirDraft(profile, story, memoryIds) {
+    memoirOutput.replaceChildren();
+
+    const card = document.createElement("div");
+    card.className = "memoir-draft";
+
+    const label = document.createElement("p");
+    label.className = "eyebrow";
+    label.textContent = "AI-GENERATED DRAFT";
+
+    const heading = document.createElement("h3");
+    heading.textContent = profile.name + "'s Story";
+
+    const note = document.createElement("p");
+
+    note.textContent =
+        "Review this story carefully. You can change anything that does not accurately reflect their memories.";
+
+    const textarea = document.createElement("textarea");
+
+    textarea.rows = 14;
+    textarea.value = story;
+    textarea.setAttribute("aria-label", "Edit memoir draft");
+
+    const saveButton = document.createElement("button");
+
+    saveButton.type = "button";
+    saveButton.textContent = "Save Memoir";
+
+    saveButton.addEventListener("click", function () {
+
+        if (!textarea.value.trim()) {
+            showMemoirMessage(
+                "Your memoir cannot be empty.",
+                "error"
+            );
+            return;
+        }
+
+        if (!profiles.some(p => p.id === profile.id)) {
+            showMemoirMessage(
+                "This family profile no longer exists.",
+                "error"
+            );
+            return;
+        }
+
+        const memoir = {
+            id: createId(),
+            profileId: profile.id,
+            title: profile.name + "'s Story",
+            story: textarea.value.trim(),
+            memoryIds: memoryIds,
+            createdAt: new Date().toISOString()
+        };
+
+        if (!saveMemoirs([...savedMemoirs, memoir])) {
+            return;
+        }
+
+        memoirOutput.replaceChildren();
+
+        showMemoirMessage(
+            "Their story has been preserved."
+        );
+
+        renderSavedMemoirs();
+    });
+
+    card.append(
+        label,
+        heading,
+        note,
+        textarea,
+        saveButton
+    );
+
+    memoirOutput.appendChild(card);
+}
+
+function renderSavedMemoirs() {
+    savedMemoirsContainer.replaceChildren();
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = "Your Preserved Stories";
+
+    savedMemoirsContainer.appendChild(heading);
+
+    const availableMemoirs = savedMemoirs.filter(
+        memoir => profiles.some(
+            p => p.id === memoir.profileId
+        )
+    );
+
+    if (availableMemoirs.length === 0) {
+        const message = document.createElement("p");
+
+        message.textContent =
+            "Your saved memoirs will appear here.";
+
+        savedMemoirsContainer.appendChild(message);
+        return;
+    }
+
+    availableMemoirs.slice().reverse().forEach(
+        function (memoir) {
+
+            const card = document.createElement("article");
+            card.className = "paper-card saved-memoir";
+
+            const label = document.createElement("p");
+            label.className = "eyebrow";
+            label.textContent = "PRESERVED STORY · AI-ASSISTED";
+
+            const title = document.createElement("h3");
+            title.textContent = memoir.title;
+
+            const story = document.createElement("p");
+            story.className = "memoir-story";
+            story.textContent = memoir.story;
+
+            const date = document.createElement("p");
+            date.className = "memory-date";
+
+            date.textContent = new Date(
+                memoir.createdAt
+            ).toLocaleDateString();
+
+            const deleteButton =
+                document.createElement("button");
+
+            deleteButton.type = "button";
+            deleteButton.className = "delete-button";
+            deleteButton.textContent = "Delete Memoir";
+
+            deleteButton.addEventListener(
+                "click",
+                function () {
+
+                    if (!window.confirm(
+                        "Are you sure you want to delete this memoir?"
+                    )) return;
+
+                    if (!saveMemoirs(
+                        savedMemoirs.filter(
+                            item => item.id !== memoir.id
+                        )
+                    )) return;
+
+                    renderSavedMemoirs();
+
+                    showMemoirMessage("Memoir deleted.");
+                }
+            );
+
+            card.append(
+                label,
+                title,
+                story,
+                date,
+                deleteButton
+            );
+
+            savedMemoirsContainer.appendChild(card);
+        }
+    );
+}
+
+const memoirArchiveObserver = new MutationObserver(
+    renderMemoirMemories
+);
+
+memoirArchiveObserver.observe(memoryList, {
+    childList: true
+});
+
+const memoirProfileObserver = new MutationObserver(
+    function () {
+        renderMemoirMemories();
+        renderSavedMemoirs();
+    }
+);
+
+memoirProfileObserver.observe(familyList, {
+    childList: true
+});
+
+renderMemoirMemories();
+renderSavedMemoirs();

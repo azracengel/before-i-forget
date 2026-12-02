@@ -519,3 +519,109 @@ footer h2 {
         width: 100%;
     }
 }
+
+
+/* AI Memoir Generator */
+
+#memoir-memories {
+    margin: 25px 0;
+}
+
+.memoir-memory-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
+    margin: 12px 0;
+    background: #F8F4EB;
+    border: 1px solid #D8CDBD;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.memoir-memory-option input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 4px;
+    accent-color: #722F37;
+}
+
+.memoir-memory-option span {
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.memoir-draft {
+    background: #F8F4EB;
+    border: 1px solid #D8CDBD;
+    border-radius: 8px;
+    padding: 30px;
+    margin-top: 30px;
+}
+
+.memoir-draft h3 {
+    font-family: Georgia, serif;
+    color: #722F37;
+    font-size: 1.8rem;
+    margin: 15px 0;
+}
+
+.memoir-draft textarea {
+    width: 100%;
+    min-height: 350px;
+    padding: 20px;
+    margin: 20px 0;
+    font-family: Georgia, serif;
+    font-size: 1.1rem;
+    line-height: 1.9;
+    color: #382C26;
+    background: #FFFDFA;
+    border: 1px solid #D8CDBD;
+    border-radius: 6px;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+#saved-memoirs {
+    margin-top: 45px;
+}
+
+.saved-memoir {
+    margin: 25px 0;
+    padding: 35px;
+    border-top: 3px solid #722F37;
+}
+
+.saved-memoir h3 {
+    color: #722F37;
+    font-family: Georgia, serif;
+    font-size: 1.8rem;
+    margin: 15px 0 25px;
+}
+
+.memoir-story {
+    font-family: Georgia, serif;
+    font-size: 1.15rem;
+    line-height: 1.9;
+    color: #382C26;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-bottom: 25px;
+}
+
+@media (max-width: 600px) {
+    .memoir-draft,
+    .saved-memoir {
+        padding: 20px;
+    }
+
+    .memoir-draft textarea {
+        padding: 15px;
+        font-size: 1rem;
+    }
+
+    .memoir-draft button {
+        width: 100%;
+    }
+}
