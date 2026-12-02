@@ -363,3 +363,28 @@ footer h2 {
         margin-left: 0;
     }
 }
+
+/* AI Interview Questions */
+
+#interview-area {
+    margin-top: 30px;
+}
+
+.question-card {
+    background: var(--ivory);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--burgundy);
+    border-radius: 6px;
+    padding: 25px;
+    margin: 20px 0;
+}
+
+.question-card h3 {
+    font-size: 1.4rem;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+#interview-message {
+    margin-top: 15px;
+}

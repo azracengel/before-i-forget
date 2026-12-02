@@ -346,3 +346,140 @@ function deleteProfile(id) {
 
 // Initialize application
 renderProfiles();
+
+
+// AI Interview Functionality
+
+const generateQuestionsButton =
+    document.getElementById("generate-questions");
+
+const interviewMessage =
+    document.getElementById("interview-message");
+
+const interviewArea =
+    document.getElementById("interview-area");
+
+const categoryInput =
+    document.getElementById("category");
+
+const questionCountInput =
+    document.getElementById("question-count");
+
+let currentQuestions = [];
+
+generateQuestionsButton.disabled = false;
+interviewMessage.textContent = "";
+
+generateQuestionsButton.addEventListener(
+    "click",
+    async function () {
+
+        const profile = profiles.find(
+            person => person.id === interviewPerson.value
+        );
+
+        if (!profile) {
+            interviewMessage.textContent =
+                "Please select a family member first.";
+
+            interviewMessage.className = "error-message";
+            return;
+        }
+
+        generateQuestionsButton.disabled = true;
+
+        generateQuestionsButton.textContent =
+            "Preparing your questions...";
+
+        interviewMessage.className = "";
+
+        interviewMessage.textContent =
+            "Finding meaningful questions for " +
+            profile.name + "...";
+
+        try {
+            const response = await fetch("/api/ask", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    action: "questions",
+                    profile: profile,
+                    category: categoryInput.value,
+                    count: Number(questionCountInput.value),
+                    previousQuestions: currentQuestions
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    "AI request failed: " + response.status
+                );
+            }
+
+            const data = await response.json();
+
+            if (
+                !Array.isArray(data.questions) ||
+                data.questions.length !==
+                    Number(questionCountInput.value) ||
+                !data.questions.every(
+                    q => typeof q === "string" && q.trim()
+                )
+            ) {
+                throw new Error("Invalid AI response.");
+            }
+
+            currentQuestions = data.questions;
+
+            interviewMessage.textContent =
+                "Your interview questions are ready.";
+
+            interviewMessage.className = "success-message";
+
+            displayQuestions();
+
+        } catch (error) {
+            console.error(error);
+
+            interviewMessage.textContent =
+                "We couldn't generate your questions. Please try again.";
+
+            interviewMessage.className = "error-message";
+
+        } finally {
+            generateQuestionsButton.disabled = false;
+
+            generateQuestionsButton.textContent =
+                "Generate Interview Questions";
+        }
+    }
+);
+
+function displayQuestions() {
+    interviewArea.replaceChildren();
+
+    const heading = document.createElement("h3");
+
+    heading.textContent =
+        "A conversation worth remembering";
+
+    interviewArea.appendChild(heading);
+
+    currentQuestions.forEach(function (question, index) {
+
+        const card = document.createElement("div");
+        card.className = "question-card";
+
+        const number = document.createElement("p");
+        number.className = "eyebrow";
+        number.textContent = "QUESTION " + (index + 1);
+
+        const text = document.createElement("h3");
+        text.textContent = question;
+
+        card.append(number, text);
+        interviewArea.appendChild(card);
+    });
+}
