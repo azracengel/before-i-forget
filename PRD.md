@@ -134,6 +134,17 @@ I chose to create memories through guided interviews rather than adding a separa
 
 I want the AI interview to remain the central experience of the application.
 
+### Decision 6: Flexible Interview Length
+
+The AI initially recommended generating exactly five questions for every interview. I decided to change this because not every conversation with a family member will be the same length.
+
+As an international student, sometimes I only have a few minutes to talk to my family over the phone, while other times I can spend much longer talking to them.
+
+I want users to have the option to choose between 3, 5, or 10 interview questions depending on how much time they have.
+
+I believe this makes the application more flexible, personal, and realistic for everyday use.
+
+
 ## AI Requirements
 
 The AI must:
