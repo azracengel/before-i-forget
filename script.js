@@ -348,7 +348,8 @@ function deleteProfile(id) {
 renderProfiles();
 
 
-// AI Interview Functionality
+
+// AI Guided Interview Functionality
 
 const generateQuestionsButton =
     document.getElementById("generate-questions");
@@ -365,7 +366,53 @@ const categoryInput =
 const questionCountInput =
     document.getElementById("question-count");
 
-let currentQuestions = [];
+const INTERVIEW_KEY = "before-i-forget-interview-data";
+
+function loadInterviewData() {
+    try {
+        const data = JSON.parse(
+            localStorage.getItem(INTERVIEW_KEY)
+        );
+
+        if (data && Array.isArray(data.memories)) {
+            return data;
+        }
+    } catch (error) {
+        console.error("Could not load interview data:", error);
+    }
+
+    return {
+        session: null,
+        memories: []
+    };
+}
+
+let interviewData = loadInterviewData();
+
+function saveInterviewData(nextData) {
+    try {
+        localStorage.setItem(
+            INTERVIEW_KEY,
+            JSON.stringify(nextData)
+        );
+
+        interviewData = nextData;
+        return true;
+
+    } catch (error) {
+        showInterviewMessage(
+            "Your progress could not be saved. Please try again.",
+            "error"
+        );
+
+        return false;
+    }
+}
+
+function showInterviewMessage(message, type = "success") {
+    interviewMessage.textContent = message;
+    interviewMessage.className = type + "-message";
+}
 
 generateQuestionsButton.disabled = false;
 interviewMessage.textContent = "";
@@ -379,23 +426,55 @@ generateQuestionsButton.addEventListener(
         );
 
         if (!profile) {
-            interviewMessage.textContent =
-                "Please select a family member first.";
-
-            interviewMessage.className = "error-message";
+            showInterviewMessage(
+                "Please select a family member first.",
+                "error"
+            );
             return;
         }
 
+        const category = categoryInput.value;
+        const count = Number(questionCountInput.value);
+
+        if (!category || ![3, 5, 10].includes(count)) {
+            showInterviewMessage(
+                "Please select a category and question count.",
+                "error"
+            );
+            return;
+        }
+
+        const existing = interviewData.session;
+
+        if (
+            existing &&
+            existing.index < existing.questions.length
+        ) {
+            const confirmed = window.confirm(
+                "Start a new interview? Your saved memories will be kept, but your unfinished interview will be replaced."
+            );
+
+            if (!confirmed) return;
+        }
+
         generateQuestionsButton.disabled = true;
+        interviewPerson.disabled = true;
+        categoryInput.disabled = true;
+        questionCountInput.disabled = true;
 
         generateQuestionsButton.textContent =
             "Preparing your questions...";
 
-        interviewMessage.className = "";
+        interviewArea.inert = true;
 
-        interviewMessage.textContent =
+        showInterviewMessage(
             "Finding meaningful questions for " +
-            profile.name + "...";
+            profile.name + "..."
+        );
+
+        const previousQuestions = interviewData.memories
+            .filter(memory => memory.profileId === profile.id)
+            .map(memory => memory.question);
 
         try {
             const response = await fetch("/api/ask", {
@@ -406,9 +485,9 @@ generateQuestionsButton.addEventListener(
                 body: JSON.stringify({
                     action: "questions",
                     profile: profile,
-                    category: categoryInput.value,
-                    count: Number(questionCountInput.value),
-                    previousQuestions: currentQuestions
+                    category: category,
+                    count: count,
+                    previousQuestions: previousQuestions
                 })
             });
 
@@ -422,34 +501,53 @@ generateQuestionsButton.addEventListener(
 
             if (
                 !Array.isArray(data.questions) ||
-                data.questions.length !==
-                    Number(questionCountInput.value) ||
+                data.questions.length !== count ||
                 !data.questions.every(
-                    q => typeof q === "string" && q.trim()
+                    question =>
+                        typeof question === "string" &&
+                        question.trim()
                 )
             ) {
                 throw new Error("Invalid AI response.");
             }
 
-            currentQuestions = data.questions;
+            if (!profiles.some(p => p.id === profile.id)) {
+                throw new Error("Family profile no longer exists.");
+            }
 
-            interviewMessage.textContent =
-                "Your interview questions are ready.";
+            const nextData = {
+                ...interviewData,
+                session: {
+                    profileId: profile.id,
+                    category: category,
+                    questions: data.questions,
+                    index: 0,
+                    draft: ""
+                }
+            };
 
-            interviewMessage.className = "success-message";
+            if (!saveInterviewData(nextData)) return;
 
-            displayQuestions();
+            showInterviewMessage(
+                "Your interview questions are ready."
+            );
+
+            displayQuestion();
 
         } catch (error) {
             console.error(error);
 
-            interviewMessage.textContent =
-                "We couldn't generate your questions. Please try again.";
-
-            interviewMessage.className = "error-message";
+            showInterviewMessage(
+                "We couldn't generate your questions. Please try again.",
+                "error"
+            );
 
         } finally {
             generateQuestionsButton.disabled = false;
+            interviewPerson.disabled = false;
+            categoryInput.disabled = false;
+            questionCountInput.disabled = false;
+            interviewArea.inert = false;
 
             generateQuestionsButton.textContent =
                 "Generate Interview Questions";
@@ -457,29 +555,256 @@ generateQuestionsButton.addEventListener(
     }
 );
 
-function displayQuestions() {
+function displayQuestion() {
     interviewArea.replaceChildren();
 
-    const heading = document.createElement("h3");
+    const session = interviewData.session;
 
-    heading.textContent =
-        "A conversation worth remembering";
+    if (!session) return;
 
-    interviewArea.appendChild(heading);
+    const profile = profiles.find(
+        person => person.id === session.profileId
+    );
 
-    currentQuestions.forEach(function (question, index) {
+    if (!profile) {
+        showInterviewMessage(
+            "This family profile is no longer available.",
+            "error"
+        );
+        return;
+    }
 
-        const card = document.createElement("div");
-        card.className = "question-card";
+    if (session.index >= session.questions.length) {
+        const heading = document.createElement("h3");
 
-        const number = document.createElement("p");
-        number.className = "eyebrow";
-        number.textContent = "QUESTION " + (index + 1);
+        heading.textContent =
+            "A story worth remembering.";
 
-        const text = document.createElement("h3");
-        text.textContent = question;
+        const message = document.createElement("p");
 
-        card.append(number, text);
-        interviewArea.appendChild(card);
+        message.textContent =
+            "You have completed this interview. Your saved memories will be here whenever you need them.";
+
+        interviewArea.append(heading, message);
+        return;
+    }
+
+    const card = document.createElement("div");
+    card.className = "question-card";
+
+    const person = document.createElement("p");
+    person.className = "eyebrow";
+    person.textContent = "INTERVIEWING " + profile.name;
+
+    const progressText = document.createElement("p");
+
+    progressText.textContent =
+        "Question " + (session.index + 1) +
+        " of " + session.questions.length;
+
+    const progress = document.createElement("progress");
+
+    progress.max = session.questions.length;
+    progress.value = session.index;
+    progress.className = "interview-progress";
+    progress.setAttribute("aria-label", "Interview progress");
+
+    const question = document.createElement("h3");
+
+    question.textContent =
+        session.questions[session.index];
+
+    const answerLabel = document.createElement("label");
+
+    answerLabel.textContent = "Preserve their answer";
+    answerLabel.htmlFor = "memory-answer";
+
+    const answer = document.createElement("textarea");
+
+    answer.id = "memory-answer";
+    answer.rows = 7;
+    answer.placeholder =
+        "Take your time. Every little detail matters.";
+
+    answer.value = session.draft || "";
+
+    answer.addEventListener("input", function () {
+        saveInterviewData({
+            ...interviewData,
+            session: {
+                ...interviewData.session,
+                draft: answer.value
+            }
+        });
+    });
+
+    const saveButton = document.createElement("button");
+
+    saveButton.type = "button";
+    saveButton.textContent = "Save & Continue";
+
+    saveButton.addEventListener("click", function () {
+        saveMemory(answer.value);
+    });
+
+    const skipButton = document.createElement("button");
+
+    skipButton.type = "button";
+    skipButton.className = "secondary";
+    skipButton.textContent = "Skip Question";
+
+    skipButton.addEventListener("click", function () {
+        if (
+            answer.value.trim() &&
+            !window.confirm("Skip this unsaved answer?")
+        ) {
+            return;
+        }
+
+        nextQuestion();
+    });
+
+    const actions = document.createElement("div");
+    actions.className = "interview-actions";
+
+    actions.append(saveButton, skipButton);
+
+    card.append(
+        person,
+        progressText,
+        progress,
+        question,
+        answerLabel,
+        answer,
+        actions
+    );
+
+    interviewArea.appendChild(card);
+}
+
+function saveMemory(answer) {
+    const session = interviewData.session;
+
+    if (
+        !session ||
+        session.index >= session.questions.length
+    ) return;
+
+    if (!profiles.some(p => p.id === session.profileId)) {
+        showInterviewMessage(
+            "This family profile is no longer available.",
+            "error"
+        );
+        return;
+    }
+
+    if (!answer.trim()) {
+        showInterviewMessage(
+            "Please write an answer before saving.",
+            "error"
+        );
+        return;
+    }
+
+    const memory = {
+        id: createId(),
+        profileId: session.profileId,
+        category: session.category,
+        question: session.questions[session.index],
+        answer: answer.trim(),
+        createdAt: new Date().toISOString()
+    };
+
+    const nextData = {
+        memories: [...interviewData.memories, memory],
+        session: {
+            ...session,
+            index: session.index + 1,
+            draft: ""
+        }
+    };
+
+    if (!saveInterviewData(nextData)) return;
+
+    showInterviewMessage(
+        "A little piece of their story has been preserved."
+    );
+
+    displayQuestion();
+    updateMemoryCounts();
+}
+
+function nextQuestion() {
+    const session = interviewData.session;
+
+    if (
+        !session ||
+        session.index >= session.questions.length
+    ) return;
+
+    if (!saveInterviewData({
+        ...interviewData,
+        session: {
+            ...session,
+            index: session.index + 1,
+            draft: ""
+        }
+    })) return;
+
+    showInterviewMessage("Question skipped.");
+
+    displayQuestion();
+}
+
+function updateMemoryCounts() {
+    const cards = familyList.querySelectorAll(".profile-card");
+
+    cards.forEach(function (card, index) {
+        const profile = profiles[index];
+
+        if (!profile) return;
+
+        const count = interviewData.memories.filter(
+            memory => memory.profileId === profile.id
+        ).length;
+
+        const label = card.querySelector(".memory-count");
+
+        if (label) {
+            label.textContent =
+                count + (count === 1
+                    ? " memory preserved"
+                    : " memories preserved");
+        }
     });
 }
+
+// Keep memory counts updated when profiles change
+const profileObserver = new MutationObserver(
+    updateMemoryCounts
+);
+
+profileObserver.observe(familyList, {
+    childList: true
+});
+
+// Restore saved interview after refreshing
+if (interviewData.session) {
+    const session = interviewData.session;
+
+    if (profiles.some(p => p.id === session.profileId)) {
+        interviewPerson.value = session.profileId;
+        categoryInput.value = session.category;
+        questionCountInput.value = session.questions.length;
+
+        displayQuestion();
+
+        if (session.index < session.questions.length) {
+            showInterviewMessage(
+                "Welcome back. Continue where you left off."
+            );
+        }
+    }
+}
+
+updateMemoryCounts();
