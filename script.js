@@ -808,3 +808,233 @@ if (interviewData.session) {
 }
 
 updateMemoryCounts();
+
+
+
+// Family Memory Archive
+
+const memoryList = document.getElementById("memory-list");
+const archivePerson = document.getElementById("archive-person");
+const archiveCategory = document.getElementById("archive-category");
+const archiveMessage = document.getElementById("archive-message");
+
+function updateArchiveFilters() {
+    const previousValue = archivePerson.value;
+
+    archivePerson.replaceChildren(
+        new Option("All family members", "")
+    );
+
+    profiles.forEach(function (profile) {
+        archivePerson.appendChild(
+            new Option(profile.name, profile.id)
+        );
+    });
+
+    if (profiles.some(p => p.id === previousValue)) {
+        archivePerson.value = previousValue;
+    }
+}
+
+function renderArchive() {
+    memoryList.replaceChildren();
+
+    const memories = interviewData.memories.filter(function (memory) {
+        return profiles.some(p => p.id === memory.profileId) &&
+            (!archivePerson.value ||
+                memory.profileId === archivePerson.value) &&
+            (!archiveCategory.value ||
+                memory.category === archiveCategory.value);
+    });
+
+    if (memories.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "No memories here yet.";
+
+        const text = document.createElement("p");
+        text.textContent =
+            "Save an interview answer or change your filters to discover more memories.";
+
+        empty.append(heading, text);
+        memoryList.appendChild(empty);
+        return;
+    }
+
+    memories.slice().reverse().forEach(function (memory) {
+
+        const profile = profiles.find(
+            p => p.id === memory.profileId
+        );
+
+        const card = document.createElement("article");
+        card.className = "paper-card memory-card";
+
+        const category = document.createElement("p");
+        category.className = "eyebrow";
+        category.textContent =
+            profile.name + " · " + memory.category;
+
+        const question = document.createElement("h3");
+        question.textContent = memory.question;
+
+        const answer = document.createElement("p");
+        answer.className = "memory-answer";
+        answer.textContent = memory.answer;
+
+        const date = document.createElement("p");
+        date.className = "memory-date";
+        date.textContent = new Date(
+            memory.createdAt
+        ).toLocaleDateString();
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "secondary";
+        editButton.textContent = "Edit Memory";
+
+        editButton.addEventListener("click", function () {
+            editMemory(memory, card);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "Delete";
+
+        deleteButton.addEventListener("click", function () {
+            deleteMemory(memory.id);
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "memory-actions";
+        actions.append(editButton, deleteButton);
+
+        card.append(
+            category,
+            question,
+            answer,
+            date,
+            actions
+        );
+
+        memoryList.appendChild(card);
+    });
+}
+
+function editMemory(memory, card) {
+    card.replaceChildren();
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Edit this memory";
+
+    const textarea = document.createElement("textarea");
+    textarea.value = memory.answer;
+    textarea.rows = 7;
+    textarea.setAttribute("aria-label", "Edit memory answer");
+
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.textContent = "Save Changes";
+
+    saveButton.addEventListener("click", function () {
+
+        if (!textarea.value.trim()) {
+            archiveMessage.textContent =
+                "A memory cannot be empty.";
+            archiveMessage.className = "error-message";
+            return;
+        }
+
+        const updatedMemories = interviewData.memories.map(
+            function (item) {
+                return item.id === memory.id
+                    ? {
+                        ...item,
+                        answer: textarea.value.trim()
+                    }
+                    : item;
+            }
+        );
+
+        if (!saveInterviewData({
+            ...interviewData,
+            memories: updatedMemories
+        })) {
+            archiveMessage.textContent =
+                "Your changes could not be saved.";
+            archiveMessage.className = "error-message";
+            return;
+        }
+
+        archiveMessage.textContent = "Memory updated.";
+        archiveMessage.className = "success-message";
+
+        renderArchive();
+    });
+
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.className = "secondary";
+    cancelButton.textContent = "Cancel";
+
+    cancelButton.addEventListener("click", renderArchive);
+
+    const actions = document.createElement("div");
+    actions.className = "memory-actions";
+    actions.append(saveButton, cancelButton);
+
+    card.append(heading, textarea, actions);
+    textarea.focus();
+}
+
+function deleteMemory(id) {
+    if (!window.confirm(
+        "Are you sure you want to delete this memory?"
+    )) return;
+
+    const remainingMemories = interviewData.memories.filter(
+        memory => memory.id !== id
+    );
+
+    if (!saveInterviewData({
+        ...interviewData,
+        memories: remainingMemories
+    })) {
+        archiveMessage.textContent =
+            "The memory could not be deleted.";
+        archiveMessage.className = "error-message";
+        return;
+    }
+
+    archiveMessage.textContent = "Memory deleted.";
+    archiveMessage.className = "success-message";
+
+    renderArchive();
+    updateMemoryCounts();
+}
+
+archivePerson.addEventListener("change", renderArchive);
+archiveCategory.addEventListener("change", renderArchive);
+
+const archiveObserver = new MutationObserver(function () {
+    updateArchiveFilters();
+    renderArchive();
+});
+
+archiveObserver.observe(familyList, {
+    childList: true
+});
+
+const interviewObserver = new MutationObserver(function () {
+    renderArchive();
+});
+
+interviewObserver.observe(interviewArea, {
+    childList: true
+});
+
+updateArchiveFilters();
+renderArchive();
