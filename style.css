@@ -363,3 +363,265 @@ footer h2 {
         margin-left: 0;
     }
 }
+
+/* AI Interview Questions */
+
+#interview-area {
+    margin-top: 30px;
+}
+
+.question-card {
+    background: var(--ivory);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--burgundy);
+    border-radius: 6px;
+    padding: 25px;
+    margin: 20px 0;
+}
+
+.question-card h3 {
+    font-size: 1.4rem;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+#interview-message {
+    margin-top: 15px;
+}
+
+
+/* Guided Interview */
+
+.interview-progress {
+    width: 100%;
+    height: 8px;
+    margin: 12px 0 25px;
+    accent-color: #722F37;
+}
+
+.question-card textarea {
+    width: 100%;
+    min-height: 160px;
+    padding: 16px;
+    margin: 12px 0 20px;
+    font: inherit;
+    line-height: 1.7;
+    border: 1px solid #D8CDBD;
+    border-radius: 6px;
+    background: #FFFDFA;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+.question-card h3 {
+    margin-bottom: 25px;
+    overflow-wrap: anywhere;
+}
+
+.interview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.interview-actions button {
+    min-height: 44px;
+}
+
+@media (max-width: 600px) {
+    .interview-actions {
+        flex-direction: column;
+    }
+
+    .interview-actions button {
+        width: 100%;
+    }
+}
+
+
+
+/* Family Memory Archive */
+
+.archive-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 30px 0;
+}
+
+.archive-filters select {
+    width: 100%;
+}
+
+.memory-card {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 0;
+    border-top: 3px solid #722F37;
+}
+
+.memory-card h3 {
+    color: #722F37;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.memory-answer {
+    font-family: Georgia, serif;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #382C26;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.memory-date {
+    font-size: 0.85rem;
+    color: #78685D;
+    border-top: 1px solid #D8CDBD;
+    padding-top: 15px;
+}
+
+.memory-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: auto;
+}
+
+.memory-actions button {
+    min-height: 44px;
+}
+
+.memory-card textarea {
+    width: 100%;
+    padding: 15px;
+    font: inherit;
+    line-height: 1.7;
+    border: 1px solid #D8CDBD;
+    border-radius: 6px;
+    background: #FFFDFA;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+@media (max-width: 600px) {
+    .archive-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .memory-actions {
+        flex-direction: column;
+    }
+
+    .memory-actions button {
+        width: 100%;
+    }
+}
+
+
+/* AI Memoir Generator */
+
+#memoir-memories {
+    margin: 25px 0;
+}
+
+.memoir-memory-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
+    margin: 12px 0;
+    background: #F8F4EB;
+    border: 1px solid #D8CDBD;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.memoir-memory-option input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 4px;
+    accent-color: #722F37;
+}
+
+.memoir-memory-option span {
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.memoir-draft {
+    background: #F8F4EB;
+    border: 1px solid #D8CDBD;
+    border-radius: 8px;
+    padding: 30px;
+    margin-top: 30px;
+}
+
+.memoir-draft h3 {
+    font-family: Georgia, serif;
+    color: #722F37;
+    font-size: 1.8rem;
+    margin: 15px 0;
+}
+
+.memoir-draft textarea {
+    width: 100%;
+    min-height: 350px;
+    padding: 20px;
+    margin: 20px 0;
+    font-family: Georgia, serif;
+    font-size: 1.1rem;
+    line-height: 1.9;
+    color: #382C26;
+    background: #FFFDFA;
+    border: 1px solid #D8CDBD;
+    border-radius: 6px;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+#saved-memoirs {
+    margin-top: 45px;
+}
+
+.saved-memoir {
+    margin: 25px 0;
+    padding: 35px;
+    border-top: 3px solid #722F37;
+}
+
+.saved-memoir h3 {
+    color: #722F37;
+    font-family: Georgia, serif;
+    font-size: 1.8rem;
+    margin: 15px 0 25px;
+}
+
+.memoir-story {
+    font-family: Georgia, serif;
+    font-size: 1.15rem;
+    line-height: 1.9;
+    color: #382C26;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-bottom: 25px;
+}
+
+@media (max-width: 600px) {
+    .memoir-draft,
+    .saved-memoir {
+        padding: 20px;
+    }
+
+    .memoir-draft textarea {
+        padding: 15px;
+        font-size: 1rem;
+    }
+
+    .memoir-draft button {
+        width: 100%;
+    }
+}
