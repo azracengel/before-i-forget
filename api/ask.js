@@ -141,7 +141,9 @@ Rules:
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    model: "deepseek/deepseek-v4.1-flash-1017",
+model: process.env.VERCEL_ENV === "production"
+    ? "openrouter/free"
+    : "deepseek/deepseek-v4.1-flash-1017",
                     messages: [
                         {
                             role: "system",
