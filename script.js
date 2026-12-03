@@ -310,39 +310,75 @@ function editProfile(id) {
 }
 
 // Delete a profile
-function deleteProfile(id) {
-    const profile = profiles.find(function (item) {
-        return item.id === id;
-    });
 
-    if (!profile) {
-        return;
-    }
+function deleteProfile(id) {
+    const profile = profiles.find(
+        item => item.id === id
+    );
+
+    if (!profile) return;
 
     const confirmed = window.confirm(
         "Are you sure you want to delete " +
-        profile.name + "'s profile?"
+        profile.name +
+        "'s profile, memories, interviews and memoirs? " +
+        "This cannot be undone."
     );
 
-    if (!confirmed) {
+    if (!confirmed) return;
+
+    const nextInterviewData = {
+        memories: interviewData.memories.filter(
+            memory => memory.profileId !== id
+        ),
+        session:
+            interviewData.session?.profileId === id
+                ? null
+                : interviewData.session
+    };
+
+    const nextMemoirs = savedMemoirs.filter(
+        memoir => memoir.profileId !== id
+    );
+
+    if (!saveInterviewData(nextInterviewData)) {
+        showMessage("Could not remove memories.", "error");
         return;
     }
 
-    const nextProfiles = profiles.filter(function (item) {
-        return item.id !== id;
-    });
-
-    if (!saveProfiles(nextProfiles)) {
+    if (!saveMemoirs(nextMemoirs)) {
+        showMessage(
+            "Could not remove memoirs. Some data may already have been deleted.",
+            "error"
+        );
         return;
     }
+
+    const nextProfiles = profiles.filter(
+        item => item.id !== id
+    );
+
+    if (!saveProfiles(nextProfiles)) return;
 
     if (editingId === id) {
         resetForm();
     }
 
+    memoirOutput.replaceChildren();
+
     renderProfiles();
-    showMessage("Family member deleted.");
+    displayQuestion();
+    updateMemoryCounts();
+    updateArchiveFilters();
+    renderArchive();
+    renderMemoirMemories();
+    renderSavedMemoirs();
+
+    showMessage(
+        "Family member and associated stories deleted."
+    );
 }
+
 
 // Initialize application
 renderProfiles();
