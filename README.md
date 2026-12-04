@@ -155,9 +155,7 @@ I also added an input event listener to clear the validation message when the us
 
 After deploying the change, I repeated the invalid-input test and confirmed that the warning appeared.
 
-Relevant commit: Fix empty interview answer validation
-
-Commit history: 406c4b68a125588c31f4f89a0ad324da09852754 
+Relevant commit: [Fix empty interview answer validation](https://github.com/azracengel/before-i-forget/commit/406c4b68a125588c31f4f89a0ad324da09852754)
 
 ## What I Learned
 
