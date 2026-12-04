@@ -157,8 +157,7 @@ After deploying the change, I repeated the invalid-input test and confirmed that
 
 Relevant commit: Fix empty interview answer validation
 
-Commit history:
-https://github.com/azracengel/before-i-forget/commits/main/
+Commit history: 406c4b68a125588c31f4f89a0ad324da09852754 
 
 ## What I Learned
 
