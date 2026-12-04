@@ -679,9 +679,21 @@ function displayQuestion() {
     saveButton.type = "button";
     saveButton.textContent = "Save & Continue";
 
-    saveButton.addEventListener("click", function () {
-        saveMemory(answer.value);
-    });
+   saveButton.addEventListener("click", function () {
+    if (!answer.value.trim()) {
+        answer.setCustomValidity("Please write an answer before continuing.");
+        answer.reportValidity();
+        answer.focus();
+        return;
+    }
+
+    answer.setCustomValidity("");
+    saveMemory(answer.value);
+});
+
+answer.addEventListener("input", function () {
+    answer.setCustomValidity("");
+});
 
     const skipButton = document.createElement("button");
 
