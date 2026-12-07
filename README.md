@@ -81,55 +81,63 @@ Users should review AI-generated content before saving it because AI can make as
 
 ## Tests
 
-**Testing date:** December 2, 2026
+**Final testing date:** December 7, 2026
 
 **Live URL:** https://before-i-forget-eight.vercel.app/
 
-I tested the deployed application using Chrome, including an incognito window, and checked the website on my phone.
+I repeated the application tests on the latest deployed version after implementing the View Saved Memories button. I tested the website using Chrome in an incognito window and checked the mobile version on my phone.
 
 ### Application State Tests
 
 | State | Test | Expected Result | Actual Result |
 | --- | --- | --- | --- |
-| Empty | Open the live website in an incognito window. | No previously saved profiles, memories, or memoirs appear. | Passed during initial testing. The website displayed its empty states. |
-| In use | Create a profile, generate questions, answer questions, save memories, and generate a memoir. | The main features work together and preserve the user's information. | Passed. Questions, memories, and memoirs were successfully generated and saved. |
-| Invalid input | Click Save & Continue without entering an answer. | A visible warning appears and no empty memory is saved. | Initially, the application prevented the empty answer from being saved but did not show a visible warning near the answer box. I fixed this and retested it successfully. |
-| Loading | Generate interview questions. | The application displays a loading message while waiting for the AI response. | Passed during initial testing. |
-| Error | Disconnect Wi-Fi after opening the website and attempt to generate questions. | An error message appears, the existing interview remains available, and the user can retry. | Passed. The website displayed "We couldn't generate your questions. Please try again." The existing interview remained visible. |
-| Error recovery | Reconnect to the internet and generate questions again. | The application successfully generates new questions. | Passed. New interview questions were generated successfully. |
-| Long answer | Save a detailed interview answer and generate a memoir. | Long text remains readable and fits within the layout. | Passed in the tested examples. |
-| Data persistence | Refresh the website after saving profiles, memories, and memoirs. | Previously saved information remains available. | Passed. Saved information remained available after refreshing. |
-| Mobile layout | Open and use the deployed website on a phone. | The layout, navigation, buttons, and text remain readable and usable. | Passed based on my phone test. |
+| Empty | Open the live website in a fresh incognito session. | No previously saved information appears. | Passed. The website displayed its empty states. |
+| In use | Create a fictional profile named Elizabeth, generate interview questions, save three memories, and generate a memoir. | All main features work together. | Passed. I successfully completed the main workflow. |
+| Invalid input | Click Save & Continue without entering an answer. | A visible warning appears and the user remains on the same question. | Passed. The warning appeared and prevented an empty answer from being saved. |
+| Loading | Generate interview questions. | The button displays a loading message. | Passed. The button displayed "Preparing your questions..." while waiting for the AI response. |
+| Error | Disconnect Wi-Fi and attempt to generate questions. | An error message appears without removing existing information. | Passed. The website displayed an error message and preserved the previous interview. |
+| Error recovery | Reconnect to Wi-Fi and generate questions again. | The application successfully generates questions. | Passed. The AI generated five new questions. |
+| Long answer | Save detailed childhood memories and generate a memoir. | Long text remains readable and fits within the layout. | Passed. The memories and memoir were displayed correctly. |
+| Data persistence | Refresh the website after saving memories and a memoir. | Saved information remains available. | Passed. Elizabeth's three memories and memoir remained available after refreshing. |
+| Mobile layout | Open and use the website on a phone. | The website remains readable and usable on a smaller screen. | Passed. The mobile version worked correctly. |
+| Archive navigation | Complete an interview and click View Saved Memories. | The user is taken directly to the Archive, filtered by the interviewed family member. | Passed. The button displayed the appropriate saved memories. |
 
 ### AI-Specific Tests
 
 | Test | Expected Result | Actual Result |
 | --- | --- | --- |
-| Childhood questions | Generate meaningful, open-ended childhood questions. | Passed. The AI generated relevant questions about childhood memories and experiences. |
-| Family traditions | Change the category to Family traditions. | Passed. Questions focused on family customs, celebrations, and traditions. |
-| Personalization | Provide a profile with hobbies and personal interests. | Passed. The AI incorporated interests such as gardening, traveling, and spending time with children. |
-| Memoir generation | Generate a memoir using three saved memories. | Passed in my test. The AI produced a first-person memoir based on the selected memories. |
-| Minimal information | Create a fictional profile named Alex without background information. | Passed with a limitation. The AI generated general questions without inventing specific hobbies or locations, although some questions assumed that family traditions existed. |
-| Repeated interviews | Save an answer and generate another interview for the same person and category. | Passed in my test. The previously answered question was not repeated. |
-| Question count | Select the five-question option. | Passed. The application generated the requested number of questions. |
+| Childhood questions | Generate meaningful, open-ended childhood questions. | Passed. The AI generated questions about growing up in London, childhood games, and nature. |
+| Family traditions | Generate questions using the Family traditions category. | Passed in the reviewed example. The AI generated a relevant question connected to Elizabeth's grandchildren. |
+| Personalization | Provide a profile with personal interests and background information. | Passed. The AI incorporated Elizabeth's background in London and her interest in gardening. |
+| Memoir generation | Generate a memoir using three saved memories. | Passed. The AI produced a coherent first-person story consistent with the reviewed memories. |
+| Minimal information | Create a fictional profile named Alex without background information. | Passed. The AI generated general childhood questions without inventing specific hobbies, locations, or personal events. |
+| Repeated interviews | Generate another childhood interview for Elizabeth after saving three previous answers. | Passed. The new questions explored family traditions, friendships, and education without directly repeating the original questions. |
+| Question count | Generate interviews using the three-question and five-question options. | Passed. Both interviews contained the requested number of questions. |
 
 ### Additional Observations
 
-The AI successfully personalized interview questions using the information provided in family profiles.
+The AI successfully personalized questions based on the information provided in family profiles.
 
-However, some questions assumed a connection between a person's childhood experiences and their current interests. This is a limitation of AI-generated questions, and users can skip questions that are not appropriate.
+When background information was missing, the AI generated more general questions instead of inventing specific personal details.
 
-The repeated-question test passed in my example, but AI-generated questions are not guaranteed to be completely different every time.
+Some AI-generated questions may still contain assumptions or explore similar themes. Users can skip questions that are not appropriate.
 
-### Testing Improvement
+During repeated testing, I experienced a temporary issue where the AI did not generate questions. I retried the request, and the application successfully generated questions again. The exact cause of the temporary failure was not confirmed.
 
-During testing, I discovered that clicking Save & Continue with an empty answer did not provide sufficiently visible feedback.
+AI responses can vary between requests, so successful results in these tests do not guarantee that every future response will be accurate or unique.
 
-I updated the button's event listener to validate the answer, display a message directly beside the answer field, and prevent the user from continuing until an answer is entered.
+### Testing Improvements
 
-I tested the updated behavior on the deployed website and confirmed that the warning appeared.
+During my earlier testing, I discovered that clicking Save & Continue with an empty answer did not provide sufficiently visible feedback.
 
-The initial empty-state and loading tests still need to be repeated on the latest deployed version before the final submission.
+I improved the validation by adding a visible warning and returning focus to the answer field. I repeated this test on December 7 and confirmed that the warning still worked correctly.
+
+Following the independent user test, I also added a View Saved Memories button to make navigation between the interview and the Family Archive more intuitive.
+
+I tested this improvement on the deployed website and confirmed that it worked correctly.
+
+
+
 
 ## User test
 
@@ -159,7 +167,18 @@ The test demonstrated that the application's main features work together success
 
 ### User Testing Improvement
 
-The main workflow was successful. I am reviewing opportunities to improve the user experience based on this test.
+After observing Olympia's experience, I identified an opportunity to make the transition between completing an interview and accessing saved memories more intuitive.
+
+Although Olympia successfully completed the main tasks, I realized that users could benefit from a more direct way to access their saved memories.
+
+I added a "View Saved Memories" button that appears after an interview is completed. When clicked, the button automatically takes the user to the Family Archive and filters the saved memories by the family member they just interviewed.
+
+After deploying this improvement, I tested the feature on the live website and confirmed that the button worked correctly and displayed the appropriate memories.
+
+This improvement makes the user experience more intuitive and creates a smoother transition between interviewing family members and reviewing their preserved stories.
+
+**Improvement commit:** [Add direct navigation to saved memories after interview](https://github.com/azracengel/before-i-forget/commit/bbed52516f2ccb79f239d3517ba5f29ee5f5d8d2)
+
 
 
 ## Required Question: Reviewing AI Output
@@ -176,10 +195,8 @@ I also added an input event listener to clear the validation message when the us
 
 After deploying the change, I repeated the invalid-input test and confirmed that the warning appeared.
 
-Relevant commit: Fix empty interview answer validation
+**Relevant commit:** [Fix empty interview answer validation](https://github.com/azracengel/before-i-forget/commit/406c4b68a125588c31f4f89a0ad324da09852754)
 
-Commit history:
-https://github.com/azracengel/before-i-forget/commits/main/
 
 ## What I Learned
 
