@@ -137,8 +137,6 @@ Following the independent user test, I also added a View Saved Memories button t
 I tested this improvement on the deployed website and confirmed that it worked correctly.
 
 
-
-
 ## User test
 
 **Tester:** Olympia, a fellow Babson College student.
