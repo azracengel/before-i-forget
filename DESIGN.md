@@ -56,8 +56,9 @@ The layout will use generous whitespace, subtle borders, and rounded cards.
 The navigation will contain:
 
 - Home
-- Family Archive
+- My Family
 - Interview
+- Archive
 - Memoirs
 
 The navigation must remain usable on mobile devices.
@@ -106,6 +107,8 @@ The interview should feel calm and personal.
 The answer field placeholder will say:
 
 "Take your time. Every little detail matters."
+
+After completing an interview, a View Saved Memories button provides a direct transition to the Memory Archive, filtered by the selected family member. The button follows the application's existing visual style.
 
 ## Memory Archive
 

@@ -42,10 +42,10 @@ The application helps users preserve family stories through guided interviews, s
 
 ## Interview Rules
 
-- Generate exactly five open-ended questions.
+- Generate exactly 3, 5, or 10 open-ended questions based on the user's selected interview length.
 - Display one question at a time.
 - Personalize questions using the selected family member and category.
-- Use relevant previously saved memories when appropriate.
+- Use previously answered interview questions to reduce repetition in new interviews.
 - Avoid repeating previously answered questions.
 - Do not invent information about family members.
 - Allow users to skip questions.

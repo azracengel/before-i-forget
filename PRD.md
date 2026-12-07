@@ -24,7 +24,7 @@ Before I Forget encourages meaningful conversations and provides an organized sp
 1. The user opens the application.
 2. The user creates a family member profile.
 3. The user selects a family member and memory category.
-4. The AI generates five personalized interview questions.
+4. The user chooses between 3, 5, or 10 personalized AI-generated interview questions.
 5. The user answers one question at a time.
 6. Each completed answer is saved in the memory archive.
 7. The user can leave and resume the interview later.
@@ -59,7 +59,7 @@ Available categories:
 - Life lessons
 - Legacy
 
-The AI generates five open-ended questions using the selected category, family member's background, and relevant saved memories.
+The AI generates 3, 5, or 10 open-ended questions based on the user's selected interview length, memory category, family member's background, and previously answered interview questions.
 
 Only one question is displayed at a time.
 
@@ -68,6 +68,8 @@ The user can save an answer and continue or skip a question.
 The application displays the current question number and interview progress.
 
 Interview questions, saved answers, and progress are stored automatically so the user can continue later in the same browser.
+
+After completing an interview, users can click View Saved Memories to navigate directly to the Memory Archive, automatically filtered by the family member they interviewed. This improvement was added following the independent user testing session.
 
 ### 3. Memory Archive
 
@@ -149,7 +151,7 @@ I believe this makes the application more flexible, personal, and realistic for 
 
 The AI must:
 
-- Generate exactly five open-ended interview questions.
+- Generate exactly 3, 5, or 10 open-ended interview questions, depending on the user's selected interview length.
 - Personalize questions using the provided family member information.
 - Respect the selected memory category.
 - Avoid repeating previously answered questions.
@@ -221,7 +223,7 @@ Display long memoirs in a readable format without horizontal scrolling or overla
 ## Acceptance Criteria
 
 - Users can create, edit, and delete profiles.
-- AI generates five personalized questions.
+- AI generates the selected number of personalized questions: 3, 5, or 10.
 - Users can answer or skip interview questions.
 - Interview progress survives a page refresh.
 - Users can edit, delete, and filter memories.
