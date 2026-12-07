@@ -133,13 +133,34 @@ The initial empty-state and loading tests still need to be repeated on the lates
 
 ## User test
 
-The independent user test is pending.
+**Tester:** Olympia, a fellow Babson College student.
 
-Because I built this application for myself, I will ask another person to use the live website while I observe without helping them.
+### Testing Process
 
-I will ask them to create a family member profile, generate interview questions, save memories, and generate a memoir.
+Since I built this application for myself, I asked my friend Olympia to independently test the live website.
 
-After observing their experience, I will make an improvement based on what I learn and add their name, observations, changes, and the relevant commit link to this section.
+Olympia completed the following tasks:
+
+- Opened the deployed website.
+- Created a fictional family member profile.
+- Entered background information about the family member.
+- Generated three personalized AI interview questions.
+- Answered and saved the interview questions.
+- Generated an AI-assisted memoir.
+- Reviewed the generated memoir.
+
+### Observations
+
+Olympia successfully completed the main tasks. The AI-generated questions were detailed and personalized based on the background information she provided about her fictional family member.
+
+She was also able to generate and review a memoir using the memories she had saved.
+
+The test demonstrated that the application's main features work together successfully and that another user can navigate the interview and memoir generation process.
+
+### User Testing Improvement
+
+The main workflow was successful. I am reviewing opportunities to improve the user experience based on this test.
+
 
 ## Required Question: Reviewing AI Output
 

@@ -610,20 +610,36 @@ function displayQuestion() {
         return;
     }
 
-    if (session.index >= session.questions.length) {
-        const heading = document.createElement("h3");
+  if (session.index >= session.questions.length) {
+    const heading = document.createElement("h3");
 
-        heading.textContent =
-            "A story worth remembering.";
+    heading.textContent =
+        "A story worth remembering.";
 
-        const message = document.createElement("p");
+    const message = document.createElement("p");
 
-        message.textContent =
-            "You have completed this interview. Your saved memories will be here whenever you need them.";
+    message.textContent =
+        "You have completed this interview. Your saved memories will be here whenever you need them.";
 
-        interviewArea.append(heading, message);
-        return;
-    }
+    const viewMemoriesButton = document.createElement("button");
+
+    viewMemoriesButton.type = "button";
+    viewMemoriesButton.textContent = "View Saved Memories";
+
+    viewMemoriesButton.addEventListener("click", function () {
+        archivePerson.value = session.profileId;
+        archiveCategory.value = "";
+
+        renderArchive();
+
+        document.getElementById("archive")
+            .scrollIntoView({ behavior: "smooth" });
+    });
+
+    interviewArea.append(heading, message, viewMemoriesButton);
+
+    return;
+}
 
     const card = document.createElement("div");
     card.className = "question-card";
