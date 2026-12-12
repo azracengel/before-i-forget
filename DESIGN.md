@@ -146,6 +146,10 @@ The result is labeled as an AI-generated draft.
 
 Users can edit the memoir before saving it.
 
+Add a Download PDF button to the generated draft and each saved memoir. The PDF uses Before I Forget branding, the family member's name, their profile photograph when available, the complete memoir, photographs from the memoir's selected memories, and the closing line "Every life has a story worth remembering." Use an elegant serif face and burgundy accents consistent with the paper-style reading area.
+
+Lay out the document for A4 pages with readable margins. Long text must continue onto additional pages instead of being clipped. Preserve every photograph's aspect ratio and scale it to fit the page; start a new page when the remaining space is insufficient. A memoir with no photographs still produces a complete PDF. PDF generation errors are announced near the relevant button without removing the memoir.
+
 ## Application States
 
 ### Empty State
@@ -197,6 +201,7 @@ On mobile:
 - Use touch targets of at least 44px.
 - Prevent horizontal scrolling.
 - Let photo thumbnails wrap into a compact grid and keep each attachment action reachable with a 44px minimum touch target.
+- Keep PDF download controls reachable on phones and laptops.
 
 ## Accessibility
 

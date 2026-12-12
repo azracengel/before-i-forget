@@ -23,6 +23,7 @@ Sometimes we forget to ask our parents and grandparents about their childhood, d
 - Preserve, edit, filter, and delete memories in the Family Archive.
 - Generate first-person AI-assisted memoirs from selected memories.
 - Review, edit, and save generated memoirs.
+- Download generated and saved memoirs as branded PDFs with selected memory photographs.
 - Add optional profile photographs and attach multiple photographs to saved memories.
 - Preview, replace, remove, and download memory photographs individually.
 - Automatically preserve text data using localStorage and photograph files using IndexedDB.
@@ -47,12 +48,13 @@ Sometimes we forget to ask our parents and grandparents about their childhood, d
 - JavaScript: Application functionality, validation, interviews, memory management, and AI integration.
 - localStorage: Stores family profiles, interview progress, memories, memoirs, and photo references in the user's browser.
 - IndexedDB: Stores JPEG, PNG, and WebP photograph files locally, up to 5 MiB per file.
+- jsPDF 2.5.2: Loaded from a version-pinned cdnjs URL to create memoir PDFs locally in the browser.
 - OpenRouter API: Generates personalized interview questions and memoir drafts.
 - Vercel Serverless Functions: Handles AI requests without exposing the API key to the browser.
 - GitHub: Version control and project development history.
 - Vercel: Website deployment.
 
-No external frontend frameworks or libraries were used.
+No frontend framework is used. jsPDF 2.5.2 is the only frontend library and is loaded from a pinned CDN URL for local PDF generation.
 
 ## How the AI Works
 
@@ -80,6 +82,8 @@ The application does not require an account and does not synchronize information
 
 Photographs are not sent to the external AI service. They remain available after refresh in the same browser, but they are not encrypted, backed up, or synchronized. Clearing browser data may delete them. Existing text data and unfinished interviews are retained when photo support is used.
 
+PDFs are assembled locally in the browser. The PDF library itself loads from a pinned CDN version; memoir text and local photographs are not uploaded for PDF generation.
+
 Selected profile information and memories are sent to an external AI service when generating questions or memoirs. Users should only share information they have permission to share.
 
 Users should review AI-generated content before saving it because AI can make assumptions or produce inaccurate information.
@@ -104,6 +108,17 @@ The download control was verified to create a named link to the local photo blob
 - Test an actual browser storage quota/permission failure; the automated check mocked the IndexedDB write rejection.
 - Inspect the AI network requests to confirm no photograph content or photo references are sent.
 - Test the feature on a physical phone and laptop, including refresh persistence and touch controls.
+
+### PDF Feature Tests
+
+Status: Not yet performed. These checks must be completed on the updated application before reporting them as passed.
+
+- Download a generated draft and a saved memoir; confirm branding, name, complete story, and closing line.
+- Include a profile photo and photos from selected memories; verify aspect ratios and page breaks.
+- Download a long memoir to confirm all text spans pages without clipping.
+- Download a memoir with no photos.
+- Test a missing photo and unavailable PDF library; confirm a helpful message and preserved memoir data.
+- Test downloads on desktop and a phone.
 
 I repeated the application tests on the latest deployed version after implementing the View Saved Memories button. I tested the website using Chrome in an incognito window and checked the mobile version on my phone.
 

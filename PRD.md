@@ -32,6 +32,7 @@ Before I Forget encourages meaningful conversations and provides an organized sp
 9. The user selects memories to include in a life story.
 10. The AI generates a first-person memoir.
 11. The user reviews, edits, and saves the memoir.
+12. The user can download the draft or saved memoir as a PDF.
 
 ## Core Features
 
@@ -101,6 +102,8 @@ The generated memoir is clearly labeled as an AI-generated draft.
 
 Users can review, edit, and save the memoir.
 
+Users can download the current generated draft or a saved memoir as a PDF. The PDF includes Before I Forget branding, the family member's name and optional profile photograph, the complete memoir, photographs attached to the memories used for the memoir, and the closing line "Every life has a story worth remembering." The PDF is assembled in the browser and does not send its text or photographs to a server.
+
 ### 5. Persistent Data
 
 Profiles, interviews, memories, and saved memoirs are stored using localStorage. Profile photographs and memory photographs are stored as image files in IndexedDB; localStorage records keep only their image IDs.
@@ -161,6 +164,10 @@ I believe this makes the application more flexible, personal, and realistic for 
 
 I chose IndexedDB for photograph files because image data should not be stored in localStorage. Only image IDs are kept with the existing profile and memory records. The AI request payloads remain unchanged and never contain photographs.
 
+### Decision 8: Downloadable Memoir PDFs
+
+I chose to let users download generated drafts and saved memoirs as PDFs. The browser builds each document from the memoir and its selected memories, using jsPDF 2.5.2 from a version-pinned CDN URL. This keeps the PDF feature simple and keeps private text and photographs in the browser.
+
 
 ## AI Requirements
 
@@ -196,6 +203,8 @@ The application stores:
 - Photograph files in browser IndexedDB
 
 Data is stored locally in the user's browser.
+
+PDF files are generated locally from the selected memoir, family profile, and selected memory photographs. The PDF library is loaded from a pinned CDN version, but profile details, memoir text, and photographs are not uploaded to that CDN or to an API for PDF generation.
 
 The application will explain that selected information is sent to an external AI service when generating questions or memoirs.
 
@@ -240,6 +249,9 @@ Display long memoirs in a readable format without horizontal scrolling or overla
 ### Photo Errors
 Display a helpful message for unsupported or oversized files, failed uploads, unavailable photographs, and IndexedDB storage errors. Keep existing text data and interview progress available. Never send photographs to the AI service.
 
+### PDF Errors
+If the PDF library is unavailable or document generation fails, show a helpful message and preserve the draft, saved memoir, and photos. Missing photos may be omitted from the PDF with a notice; downloading a memoir without photographs must still work.
+
 ## Acceptance Criteria
 
 - Users can create, edit, and delete profiles.
@@ -260,6 +272,11 @@ Display a helpful message for unsupported or oversized files, failed uploads, un
 - The live website is accessible without signing in.
 - Every fetch uses try/catch and checks response.ok.
 - No API keys appear in the repository.
+- Users can download both generated drafts and saved memoirs as PDFs.
+- PDFs contain Before I Forget branding, the family member's name, optional profile photo, the complete memoir, photos from the memoir's selected memories, and the closing line.
+- Long memoirs and photo sections span pages without clipped text; images retain their proportions.
+- PDF downloads work with zero attached photographs and on mobile and desktop.
+- PDF generation errors do not change or delete existing data.
 
 ## User Testing Plan
 
@@ -270,6 +287,7 @@ I will ask them to create a profile, generate interview questions, save a memory
 I will record what they tried and where they struggled.
 
 I will make at least one improvement based on their actual experience and link the corresponding commit in README.md.
+PDF verification must cover generated and saved memoir downloads, text spanning multiple pages, profile and selected-memory photographs, image proportions, a memoir with no photos, unavailable PDF library/storage errors, and mobile and desktop layouts. Record only tests that were actually performed in README.md.
 
 Photo feature verification must also cover valid and invalid file types, the 5 MiB size limit, upload and storage failures, replacement/removal/download, refresh persistence, missing image references, and responsive use on a phone and laptop. These checks are pending until performed and recorded in README.md.
 
@@ -278,7 +296,6 @@ Photo feature verification must also cover valid and invalid file types, the 5 M
 The following features remain outside the project scope:
 
 - Voice recordings
-- Downloadable memoir books
 - Sharing memories with family members
 - User accounts
 - Cross-device synchronization
@@ -292,6 +309,7 @@ New feature ideas will be added here before they are implemented.
 - CSS for styling and responsive design
 - JavaScript for application functionality
 - localStorage for persistent data
+- jsPDF 2.5.2, loaded from a version-pinned CDN URL for local PDF creation
 - OpenRouter for AI generation
 - Vercel for deployment and server-side API requests
 
