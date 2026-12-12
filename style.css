@@ -614,6 +614,20 @@ footer h2 {
     margin-bottom: 25px;
 }
 
+.memoir-download-actions,
+.saved-memoir-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.memoir-download-actions button,
+.saved-memoir-actions button {
+    flex: 1 1 190px;
+    margin: 0;
+}
+
 @media (max-width: 600px) {
     .memoir-draft,
     .saved-memoir {
@@ -626,6 +640,10 @@ footer h2 {
     }
 
     .memoir-draft button {
+        width: 100%;
+    }
+
+    .saved-memoir-actions button {
         width: 100%;
     }
 }

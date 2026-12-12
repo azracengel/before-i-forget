@@ -111,14 +111,15 @@ The download control was verified to create a named link to the local photo blob
 
 ### PDF Feature Tests
 
-Status: Not yet performed. These checks must be completed on the updated application before reporting them as passed.
+Automated browser checks were performed locally on December 11, 2026 using fictional QA records and a mocked memoir response. Generated a 15,690-character draft PDF and captured valid `%PDF-1.3` output across nine pages. The PDF text included the family name, final story marker, and closing line. It embedded the profile and selected-memory photographs with measured 2:1 and 0.5:1 width-to-height ratios. A saved memoir with photographs generated two pages. A saved memoir with no photographs generated a valid one-page PDF with its text and closing line. Simulating an unavailable jsPDF library displayed a helpful error while leaving the saved memoir visible. At a 390px viewport, the page had no horizontal overflow and the PDF button measured 312px by 55px. QA records were removed from both browser origins afterward.
 
-- Download a generated draft and a saved memoir; confirm branding, name, complete story, and closing line.
-- Include a profile photo and photos from selected memories; verify aspect ratios and page breaks.
-- Download a long memoir to confirm all text spans pages without clipping.
-- Download a memoir with no photos.
-- Test a missing photo and unavailable PDF library; confirm a helpful message and preserved memoir data.
-- Test downloads on desktop and a phone.
+The jsPDF save path completed, but the integrated browser did not emit a download event on either `file:` or localhost. Therefore, actual receipt/opening of the downloaded file has not been verified.
+
+### Remaining Manual Checks
+
+- Confirm an actual generated and saved PDF downloads and opens on the deployed HTTPS site.
+- Test actual PDF downloads on a physical phone and laptop.
+- Remove or corrupt one selected memory photo and confirm it is omitted with a helpful notice while the memoir still downloads.
 
 I repeated the application tests on the latest deployed version after implementing the View Saved Memories button. I tested the website using Chrome in an incognito window and checked the mobile version on my phone.
 

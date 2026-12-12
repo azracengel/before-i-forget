@@ -1698,6 +1698,329 @@ function showMemoirMessage(message, type = "success") {
     memoirMessage.className = type + "-message";
 }
 
+function convertPhotoForPdf(blob) {
+    return new Promise(function (resolve, reject) {
+        const objectUrl = URL.createObjectURL(blob);
+        const image = new Image();
+
+        image.onload = function () {
+            try {
+                const maxDimension = 1800;
+                const scale = Math.min(
+                    1,
+                    maxDimension / Math.max(image.naturalWidth, image.naturalHeight)
+                );
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+                canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+
+                const context = canvas.getContext("2d");
+                if (!context) throw new Error("Could not prepare a photograph.");
+
+                context.fillStyle = "#FFFFFF";
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+                resolve({
+                    data: canvas.toDataURL("image/jpeg", 0.9),
+                    width: canvas.width,
+                    height: canvas.height
+                });
+            } catch (error) {
+                reject(error);
+            } finally {
+                URL.revokeObjectURL(objectUrl);
+            }
+        };
+
+        image.onerror = function () {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error("Could not read a photograph."));
+        };
+
+        image.src = objectUrl;
+    });
+}
+
+async function collectMemoirPdfPhotos(profile, memoryIds) {
+    const result = {
+        profilePhoto: null,
+        memoryPhotos: [],
+        missingCount: 0
+    };
+
+    async function readPhoto(photoId) {
+        try {
+            const photo = await PhotoStorage.get(photoId);
+            if (!photo) {
+                result.missingCount += 1;
+                return null;
+            }
+            return await convertPhotoForPdf(photo.blob);
+        } catch (error) {
+            console.error("Could not prepare a memoir photo:", error);
+            result.missingCount += 1;
+            return null;
+        }
+    }
+
+    if (profile.photoId) {
+        result.profilePhoto = await readPhoto(profile.photoId);
+    }
+
+    const selectedMemories = interviewData.memories.filter(
+        memory => memory.profileId === profile.id &&
+            (memoryIds || []).includes(memory.id)
+    );
+
+    for (const memory of selectedMemories) {
+        for (const photoId of memory.photoIds || []) {
+            const photo = await readPhoto(photoId);
+            if (photo) {
+                result.memoryPhotos.push({
+                    image: photo,
+                    caption: memory.category + " — " + memory.question
+                });
+            }
+        }
+    }
+
+    return result;
+}
+
+function drawMemoirPdfPageFrame(document) {
+    const pageWidth = document.internal.pageSize.getWidth();
+    const pageHeight = document.internal.pageSize.getHeight();
+
+    document.setFillColor(248, 244, 235);
+    document.rect(0, 0, pageWidth, pageHeight, "F");
+    document.setTextColor(114, 47, 55);
+    document.setFont("times", "bold");
+    document.setFontSize(14);
+    document.text("BEFORE I FORGET", 20, 19);
+    document.setDrawColor(216, 205, 189);
+    document.setLineWidth(0.5);
+    document.line(20, 25, pageWidth - 20, 25);
+
+    return 35;
+}
+
+function addMemoirPdfPage(document) {
+    document.addPage();
+    return drawMemoirPdfPageFrame(document);
+}
+
+function addMemoirPdfStory(document, story, startingY, contentWidth) {
+    const margin = 20;
+    const pageHeight = document.internal.pageSize.getHeight();
+    const bottom = pageHeight - 22;
+    const lineHeight = 6;
+    let y = startingY;
+
+    document.setFont("times", "normal");
+    document.setFontSize(12);
+    document.setTextColor(56, 44, 38);
+
+    String(story).replace(/\r/g, "").split("\n").forEach(function (paragraph) {
+        if (!paragraph.trim()) {
+            y += 3;
+            return;
+        }
+
+        const lines = document.splitTextToSize(paragraph, contentWidth);
+
+        lines.forEach(function (line) {
+            if (y + lineHeight > bottom) {
+                y = addMemoirPdfPage(document);
+                document.setFont("times", "normal");
+                document.setFontSize(12);
+                document.setTextColor(56, 44, 38);
+            }
+
+            document.text(line, margin, y);
+            y += lineHeight;
+        });
+
+        y += 2;
+    });
+
+    return y;
+}
+
+function addMemoirPdfImage(document, image, x, y, maxWidth, maxHeight) {
+    const scale = Math.min(maxWidth / image.width, maxHeight / image.height);
+    const width = image.width * scale;
+    const height = image.height * scale;
+
+    document.addImage(
+        image.data,
+        "JPEG",
+        x + (maxWidth - width) / 2,
+        y + (maxHeight - height) / 2,
+        width,
+        height
+    );
+
+    return { width: width, height: height };
+}
+
+async function downloadMemoirPdf(profileId, story, memoryIds, button) {
+    const originalLabel = button.textContent;
+    button.disabled = true;
+    button.textContent = "Preparing PDF...";
+    showMemoirMessage("Preparing your memoir PDF...");
+
+    try {
+        const PDF = window.jspdf && window.jspdf.jsPDF;
+        if (!PDF) throw new Error("PDF_LIBRARY_UNAVAILABLE");
+
+        const profile = profiles.find(item => item.id === profileId);
+        if (!profile) throw new Error("This family profile is no longer available.");
+
+        const photos = await collectMemoirPdfPhotos(profile, memoryIds);
+        const document = new PDF({
+            orientation: "portrait",
+            unit: "mm",
+            format: "a4"
+        });
+        const pageWidth = document.internal.pageSize.getWidth();
+        const margin = 20;
+        const contentWidth = pageWidth - margin * 2;
+        let y = drawMemoirPdfPageFrame(document);
+
+        document.setFont("times", "italic");
+        document.setFontSize(10);
+        document.setTextColor(120, 104, 93);
+        document.text("FAMILY MEMOIR", margin, y);
+        y += 9;
+
+        const titleWidth = photos.profilePhoto
+            ? contentWidth - 54
+            : contentWidth;
+        document.setFont("times", "bold");
+        document.setFontSize(24);
+        document.setTextColor(114, 47, 55);
+        const titleLines = document.splitTextToSize(profile.name, titleWidth);
+        document.text(titleLines, margin, y);
+        y += titleLines.length * 10 + 3;
+
+        if (profile.relationship) {
+            document.setFont("times", "italic");
+            document.setFontSize(12);
+            document.setTextColor(120, 104, 93);
+            document.text(profile.relationship, margin, y);
+            y += 8;
+        }
+
+        if (photos.profilePhoto) {
+            addMemoirPdfImage(
+                document,
+                photos.profilePhoto,
+                pageWidth - margin - 44,
+                34,
+                44,
+                48
+            );
+            y = Math.max(y, 88);
+        }
+
+        document.setDrawColor(216, 205, 189);
+        document.line(margin, y, pageWidth - margin, y);
+        y += 10;
+
+        document.setFont("times", "bold");
+        document.setFontSize(16);
+        document.setTextColor(114, 47, 55);
+        document.text("Memoir", margin, y);
+        y += 8;
+
+        y = addMemoirPdfStory(document, story, y, contentWidth);
+
+        if (photos.memoryPhotos.length) {
+            y = addMemoirPdfPage(document);
+            document.setFont("times", "bold");
+            document.setFontSize(17);
+            document.setTextColor(114, 47, 55);
+            document.text("Photographs from preserved memories", margin, y);
+            y += 12;
+
+            for (const memoryPhoto of photos.memoryPhotos) {
+                const captionLines = document.splitTextToSize(
+                    memoryPhoto.caption,
+                    contentWidth
+                );
+                const estimatedImageHeight = 185;
+
+                if (y + captionLines.length * 5 + estimatedImageHeight > 275) {
+                    y = addMemoirPdfPage(document);
+                }
+
+                document.setFont("times", "italic");
+                document.setFontSize(10);
+                document.setTextColor(56, 44, 38);
+                document.text(captionLines, margin, y);
+                y += captionLines.length * 5 + 4;
+
+                const dimensions = addMemoirPdfImage(
+                    document,
+                    memoryPhoto.image,
+                    margin,
+                    y,
+                    contentWidth,
+                    185
+                );
+                y += dimensions.height + 10;
+            }
+        }
+
+        const closingLine = "Every life has a story worth remembering.";
+        if (y + 14 > document.internal.pageSize.getHeight() - 18) {
+            y = addMemoirPdfPage(document);
+        }
+
+        document.setFont("times", "italic");
+        document.setFontSize(15);
+        document.setTextColor(114, 47, 55);
+        document.text(closingLine, margin, y + 4);
+
+        const pageCount = document.internal.getNumberOfPages();
+        for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
+            document.setPage(pageNumber);
+            document.setFont("times", "normal");
+            document.setFontSize(9);
+            document.setTextColor(120, 104, 93);
+            document.text(
+                pageNumber + " / " + pageCount,
+                pageWidth - margin,
+                document.internal.pageSize.getHeight() - 10,
+                { align: "right" }
+            );
+        }
+
+        const safeName = profile.name
+            .replace(/[\\/:*?"<>|]+/g, "")
+            .trim() || "family";
+        document.save(safeName + "-memoir.pdf");
+
+        showMemoirMessage(
+            photos.missingCount
+                ? "PDF downloaded. " + photos.missingCount + " unavailable photo(s) were omitted."
+                : "PDF downloaded."
+        );
+    } catch (error) {
+        console.error("Could not create memoir PDF:", error);
+        showMemoirMessage(
+            error.message === "PDF_LIBRARY_UNAVAILABLE"
+                ? "PDF download is unavailable. Check your connection and try again."
+                : "We couldn't create the PDF. Your memoir and photos are unchanged.",
+            "error"
+        );
+    } finally {
+        button.disabled = false;
+        button.textContent = originalLabel;
+    }
+}
+
 function renderMemoirMemories() {
     const selectedIds = new Set(
         Array.from(
@@ -1952,12 +2275,29 @@ function displayMemoirDraft(profile, story, memoryIds) {
         renderSavedMemoirs();
     });
 
+    const downloadButton = document.createElement("button");
+    downloadButton.type = "button";
+    downloadButton.className = "secondary";
+    downloadButton.textContent = "Download PDF";
+    downloadButton.addEventListener("click", function () {
+        downloadMemoirPdf(
+            profile.id,
+            textarea.value,
+            memoryIds,
+            downloadButton
+        );
+    });
+
+    const actions = document.createElement("div");
+    actions.className = "memoir-download-actions";
+    actions.append(downloadButton, saveButton);
+
     card.append(
         label,
         heading,
         note,
         textarea,
-        saveButton
+        actions
     );
 
     memoirOutput.appendChild(card);
@@ -2039,12 +2379,29 @@ function renderSavedMemoirs() {
                 }
             );
 
+            const downloadButton = document.createElement("button");
+            downloadButton.type = "button";
+            downloadButton.className = "secondary";
+            downloadButton.textContent = "Download PDF";
+            downloadButton.addEventListener("click", function () {
+                downloadMemoirPdf(
+                    memoir.profileId,
+                    memoir.story,
+                    memoir.memoryIds || [],
+                    downloadButton
+                );
+            });
+
+            const actions = document.createElement("div");
+            actions.className = "saved-memoir-actions";
+            actions.append(downloadButton, deleteButton);
+
             card.append(
                 label,
                 title,
                 story,
                 date,
-                deleteButton
+                actions
             );
 
             savedMemoirsContainer.appendChild(card);
