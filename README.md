@@ -92,16 +92,18 @@ Users should review AI-generated content before saving it because AI can make as
 
 ### Photo Feature Tests
 
-Status: Not yet performed. Do not treat these checks as passed until they are completed on the updated application.
+Automated browser checks were performed locally on December 11, 2026. A fictional profile photograph was created, displayed, replaced, removed, and verified in IndexedDB. Multiple photographs were attached to one memory; preview, replacement, removal, and persistence after refresh were checked. Unsupported GIF and a file over 5 MiB displayed validation messages. A missing photo reference displayed a fallback while retaining the written memory. A simulated IndexedDB write rejection displayed an error and left the memory unchanged. Deleting the test profile removed its memory and photo files. At a 390px viewport, the page had no horizontal overflow. The temporary test profile, memory, and photo files were removed after testing.
 
-- Add, edit, remove, and refresh a profile photograph; confirm the profile card displays it or gracefully shows initials if it is unavailable.
-- Attach multiple JPEG, PNG, and WebP files to one memory; preview and individually download each one.
-- Replace and remove one attachment; confirm other attachments and the written memory remain unchanged.
-- Reject an unsupported file type and a file larger than 5 MiB with a clear message.
-- Refresh and confirm profile and memory photographs remain available.
-- Exercise failed upload, IndexedDB storage failure, and missing-image cases; confirm profile, memory, and unfinished interview text remains available.
-- Confirm photographs are not included in AI request payloads.
-- Complete these checks on phone and laptop layouts.
+The download control was verified to create a named link to the local photo blob. The local `file:` browser sandbox did not report a completed download event, so actual downloaded-file verification remains pending. These were automated local-browser checks, not manual tests on the deployed website or a physical phone.
+
+### Remaining Manual Checks
+
+- Verify an actual photo download on the deployed HTTPS site.
+- Test JPEG and WebP uploads in addition to the locally checked PNG.
+- Simulate IndexedDB write failure and a missing photo file; confirm friendly errors and unchanged text data.
+- Test an actual browser storage quota/permission failure; the automated check mocked the IndexedDB write rejection.
+- Inspect the AI network requests to confirm no photograph content or photo references are sent.
+- Test the feature on a physical phone and laptop, including refresh persistence and touch controls.
 
 I repeated the application tests on the latest deployed version after implementing the View Saved Memories button. I tested the website using Chrome in an incognito window and checked the mobile version on my phone.
 

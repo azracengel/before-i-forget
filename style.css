@@ -55,6 +55,10 @@ a {
     color: inherit;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 .site-header {
     display: flex;
     justify-content: space-between;
@@ -623,5 +627,235 @@ footer h2 {
 
     .memoir-draft button {
         width: 100%;
+    }
+}
+
+
+.profile-portrait {
+    position: relative;
+    width: 88px;
+    height: 88px;
+    margin-bottom: 15px;
+}
+
+.profile-portrait .profile-initials {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+.profile-portrait img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid var(--paper);
+}
+
+.profile-portrait button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: transparent;
+}
+
+.profile-portrait button:focus-visible {
+    outline-offset: 4px;
+}
+
+.profile-photo-preview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    background: var(--ivory);
+}
+
+.profile-photo-preview img {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-photo-preview p {
+    margin: 0;
+    color: var(--muted);
+}
+
+#remove-profile-photo {
+    margin-top: 12px;
+}
+
+.photo-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+    gap: 14px;
+    width: 100%;
+}
+
+.memory-photos {
+    width: 100%;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.memory-photos h4 {
+    margin: 0 0 12px;
+    color: var(--burgundy);
+    font: normal 1.15rem Georgia, serif;
+}
+
+.photo-item {
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--border);
+    background: var(--ivory);
+}
+
+.photo-preview-button {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+}
+
+.photo-preview-button:hover {
+    background: transparent;
+}
+
+.photo-preview-button img,
+.photo-unavailable {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--paper);
+}
+
+.photo-unavailable {
+    display: grid;
+    place-items: center;
+    padding: 10px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.photo-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.photo-item-actions button,
+.photo-add-control button {
+    flex: 1 1 90px;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 14px;
+}
+
+.photo-replace-label,
+.photo-add-control label {
+    display: flex;
+    flex: 1 1 110px;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--burgundy);
+    border-radius: 5px;
+    color: var(--burgundy);
+    font-size: 14px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.photo-replace-label:hover,
+.photo-add-control label:hover {
+    background: var(--paper);
+}
+
+.photo-replace-label:focus-within,
+.photo-add-control label:focus-within {
+    outline: 2px solid var(--burgundy);
+    outline-offset: 3px;
+}
+
+.photo-replace-label input,
+.photo-add-control input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.photo-add-control {
+    margin-top: 14px;
+}
+
+.photo-add-control label {
+    width: fit-content;
+    max-width: 100%;
+}
+
+#photo-preview-dialog {
+    width: min(92vw, 900px);
+    max-height: 92vh;
+    padding: 22px;
+    border: 1px solid var(--border);
+    background: var(--paper);
+    color: var(--brown);
+}
+
+#photo-preview-dialog::backdrop {
+    background: rgb(56 44 38 / 75%);
+}
+
+#photo-preview-dialog form {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+}
+
+#photo-preview-dialog > img {
+    display: block;
+    width: 100%;
+    max-height: 72vh;
+    object-fit: contain;
+}
+
+#photo-preview-caption {
+    margin-bottom: 0;
+    color: var(--muted);
+}
+
+@media (max-width: 600px) {
+    .photo-gallery {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 125px), 1fr));
+    }
+
+    .photo-add-control label {
+        width: 100%;
+    }
+
+    #photo-preview-dialog {
+        padding: 14px;
     }
 }

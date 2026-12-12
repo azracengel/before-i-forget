@@ -7,6 +7,7 @@
     <meta name="description" content="Preserve the stories and memories of the people you love.">
     <title>Before I Forget</title>
     <link rel="stylesheet" href="style.css">
+    <script src="photo-storage.js" defer></script>
     <script src="script.js" defer></script>
 </head>
 <body>
@@ -111,6 +112,22 @@
                     rows="4"
                     placeholder="Where they grew up, what they love, or anything you would like to remember..."
                 ></textarea>
+
+                <label for="profile-photo">Profile photograph (optional)</label>
+                <input
+                    id="profile-photo"
+                    name="profile-photo"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                >
+                <p id="profile-photo-message" role="status" aria-live="polite"></p>
+                <div id="profile-photo-preview" class="profile-photo-preview" hidden>
+                    <img alt="Selected profile photograph preview">
+                    <p></p>
+                </div>
+                <button id="remove-profile-photo" class="secondary" type="button" hidden>
+                    Remove profile photograph
+                </button>
 
                 <button type="submit">
                     Save Family Member
@@ -291,6 +308,14 @@
         </section>
 
     </main>
+
+    <dialog id="photo-preview-dialog" aria-labelledby="photo-preview-caption">
+        <form method="dialog">
+            <button class="secondary" type="submit">Close preview</button>
+        </form>
+        <img id="photo-preview-image" alt="">
+        <p id="photo-preview-caption"></p>
+    </dialog>
 
     <footer>
         <h2>Before I Forget.</h2>

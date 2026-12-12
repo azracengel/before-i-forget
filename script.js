@@ -12,12 +12,142 @@ const familyList = document.getElementById("family-list");
 const nameInput = document.getElementById("name");
 const relationshipInput = document.getElementById("relationship");
 const backgroundInput = document.getElementById("background");
+const profilePhotoInput = document.getElementById("profile-photo");
+const profilePhotoMessage = document.getElementById("profile-photo-message");
+const profilePhotoPreview = document.getElementById("profile-photo-preview");
+const removeProfilePhotoButton =
+    document.getElementById("remove-profile-photo");
+const previewDialog = document.getElementById("photo-preview-dialog");
+const previewDialogImage = document.getElementById("photo-preview-image");
+const previewDialogCaption = document.getElementById("photo-preview-caption");
 
 const interviewPerson = document.getElementById("interview-person");
 const memoirPerson = document.getElementById("memoir-person");
 
 let editingId = null;
 let profiles = loadProfiles();
+let selectedProfilePhoto = null;
+let removeCurrentProfilePhoto = false;
+let profilePreviewUrl = null;
+let modalPreviewUrl = null;
+const profileCardPhotoUrls = new Set();
+const memoryPhotoUrls = new Set();
+
+function revokePhotoUrls(urls) {
+    urls.forEach(function (url) {
+        URL.revokeObjectURL(url);
+    });
+    urls.clear();
+}
+
+const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
+const ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+function validatePhotoFile(file) {
+    if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
+        return "Choose a JPEG, PNG, or WebP photograph.";
+    }
+
+    if (file.size > MAX_PHOTO_SIZE) {
+        return "Each photograph must be 5 MiB or smaller.";
+    }
+
+    return "";
+}
+
+function setProfilePhotoMessage(message, type = "success") {
+    profilePhotoMessage.textContent = message;
+    profilePhotoMessage.className = message ? type + "-message" : "";
+}
+
+function showPhotoPreview(blob, caption) {
+    if (modalPreviewUrl) {
+        URL.revokeObjectURL(modalPreviewUrl);
+    }
+
+    modalPreviewUrl = URL.createObjectURL(blob);
+    previewDialogImage.src = modalPreviewUrl;
+    previewDialogImage.alt = caption;
+    previewDialogCaption.textContent = caption;
+    previewDialog.showModal();
+}
+
+previewDialog.addEventListener("close", function () {
+    if (modalPreviewUrl) {
+        URL.revokeObjectURL(modalPreviewUrl);
+        modalPreviewUrl = null;
+    }
+    previewDialogImage.removeAttribute("src");
+});
+
+function displayProfilePhotoPreview(blob, caption) {
+    if (profilePreviewUrl) {
+        URL.revokeObjectURL(profilePreviewUrl);
+    }
+
+    profilePreviewUrl = URL.createObjectURL(blob);
+    const image = profilePhotoPreview.querySelector("img");
+    image.src = profilePreviewUrl;
+    image.alt = caption;
+    profilePhotoPreview.querySelector("p").textContent = caption;
+    profilePhotoPreview.hidden = false;
+    removeProfilePhotoButton.hidden = false;
+}
+
+function clearProfilePhotoPreview() {
+    if (profilePreviewUrl) {
+        URL.revokeObjectURL(profilePreviewUrl);
+        profilePreviewUrl = null;
+    }
+
+    const image = profilePhotoPreview.querySelector("img");
+    image.removeAttribute("src");
+    profilePhotoPreview.hidden = true;
+    removeProfilePhotoButton.hidden = true;
+}
+
+profilePhotoInput.addEventListener("change", function () {
+    const file = profilePhotoInput.files[0];
+    if (!file) return;
+
+    const validationMessage = validatePhotoFile(file);
+
+    if (validationMessage) {
+        selectedProfilePhoto = null;
+        profilePhotoInput.value = "";
+        const savedProfile = profiles.find(
+            profile => profile.id === editingId
+        );
+
+        if (savedProfile?.photoId && !removeCurrentProfilePhoto) {
+            PhotoStorage.get(savedProfile.photoId).then(function (photo) {
+                if (photo) {
+                    displayProfilePhotoPreview(
+                        photo.blob,
+                        "Current profile photograph"
+                    );
+                }
+            }).catch(console.error);
+        } else {
+            clearProfilePhotoPreview();
+        }
+        setProfilePhotoMessage(validationMessage, "error");
+        return;
+    }
+
+    selectedProfilePhoto = file;
+    removeCurrentProfilePhoto = false;
+    setProfilePhotoMessage("Photograph ready to save.");
+    displayProfilePhotoPreview(file, "Profile photograph preview");
+});
+
+removeProfilePhotoButton.addEventListener("click", function () {
+    selectedProfilePhoto = null;
+    removeCurrentProfilePhoto = true;
+    profilePhotoInput.value = "";
+    clearProfilePhotoPreview();
+    setProfilePhotoMessage("The profile photograph will be removed when you save.");
+});
 
 // Load saved profiles
 function loadProfiles() {
@@ -64,7 +194,7 @@ function createId() {
 }
 
 // Handle profile creation and editing
-profileForm.addEventListener("submit", function (event) {
+profileForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const name = nameInput.value.trim();
@@ -80,52 +210,98 @@ profileForm.addEventListener("submit", function (event) {
         return;
     }
 
-    let nextProfiles;
     const wasEditing = editingId !== null;
+    const previousProfile = profiles.find(
+        profile => profile.id === editingId
+    );
+    const profileId = wasEditing ? editingId : createId();
+    const previousPhotoId = previousProfile?.photoId || null;
+    let photoId = previousPhotoId;
+    let newlySavedPhotoId = null;
+    let photoCleanupWarning = false;
+    const submitButton = profileForm.querySelector('button[type="submit"]');
 
-    if (wasEditing) {
-        nextProfiles = profiles.map(function (profile) {
-            if (profile.id === editingId) {
-                return {
-                    ...profile,
-                    name,
-                    relationship,
-                    background
-                };
-            }
+    submitButton.disabled = true;
 
-            return profile;
-        });
-    } else {
-        const newProfile = {
-            id: createId(),
+    try {
+        if (removeCurrentProfilePhoto) {
+            photoId = null;
+        } else if (selectedProfilePhoto) {
+            photoId = await PhotoStorage.save(
+                selectedProfilePhoto,
+                "profile",
+                profileId
+            );
+            newlySavedPhotoId = photoId;
+        }
+
+        const updatedProfile = {
+            ...(previousProfile || {}),
+            id: profileId,
             name,
             relationship,
             background,
-            createdAt: new Date().toISOString()
+            createdAt: previousProfile?.createdAt || new Date().toISOString()
         };
 
-        nextProfiles = [...profiles, newProfile];
+        if (photoId) {
+            updatedProfile.photoId = photoId;
+        } else {
+            delete updatedProfile.photoId;
+        }
+
+        const nextProfiles = wasEditing
+            ? profiles.map(profile =>
+                profile.id === profileId ? updatedProfile : profile
+            )
+            : [...profiles, updatedProfile];
+
+        if (!saveProfiles(nextProfiles)) {
+            if (newlySavedPhotoId) {
+                await PhotoStorage.remove(newlySavedPhotoId).catch(console.error);
+            }
+            return;
+        }
+
+        if (previousPhotoId && previousPhotoId !== photoId) {
+            try {
+                await PhotoStorage.remove(previousPhotoId);
+            } catch (error) {
+                console.error("Could not remove the previous profile photo:", error);
+                photoCleanupWarning = true;
+            }
+        }
+
+        resetForm();
+        renderProfiles();
+
+        showMessage(
+            photoCleanupWarning
+                ? "Profile saved, but the previous photo file could not be removed."
+                : wasEditing
+                    ? "Family member updated successfully."
+                    : name + "'s story begins here.",
+            photoCleanupWarning ? "error" : "success"
+        );
+    } catch (error) {
+        console.error("Could not save profile photograph:", error);
+        setProfilePhotoMessage(
+            "The photograph could not be saved. Your family member details were not changed.",
+            "error"
+        );
+    } finally {
+        submitButton.disabled = false;
     }
-
-    if (!saveProfiles(nextProfiles)) {
-        return;
-    }
-
-    resetForm();
-    renderProfiles();
-
-    showMessage(
-        wasEditing
-            ? "Family member updated successfully."
-            : name + "'s story begins here."
-    );
 });
 
 // Reset profile form
 function resetForm() {
     profileForm.reset();
     editingId = null;
+    selectedProfilePhoto = null;
+    removeCurrentProfilePhoto = false;
+    clearProfilePhotoPreview();
+    setProfilePhotoMessage("");
 
     profileForm.querySelector("h3").textContent =
         "Add a loved one";
@@ -142,6 +318,7 @@ function resetForm() {
 
 // Display family profiles
 function renderProfiles() {
+    revokePhotoUrls(profileCardPhotoUrls);
     familyList.replaceChildren();
 
     if (profiles.length === 0) {
@@ -163,6 +340,9 @@ function renderProfiles() {
         const card = document.createElement("article");
         card.className = "paper-card profile-card";
 
+        const portrait = document.createElement("div");
+        portrait.className = "profile-portrait";
+
         const initials = document.createElement("div");
         initials.className = "profile-initials";
         initials.textContent = profile.name
@@ -171,6 +351,38 @@ function renderProfiles() {
             .slice(0, 2)
             .join("")
             .toUpperCase();
+
+        const portraitImage = document.createElement("img");
+        portraitImage.alt = profile.name + " profile photograph";
+        portraitImage.hidden = true;
+
+        const previewButton = document.createElement("button");
+        previewButton.type = "button";
+        previewButton.textContent = "Preview " + profile.name + "'s photograph";
+        previewButton.hidden = true;
+
+        portrait.append(initials, portraitImage, previewButton);
+
+        if (profile.photoId) {
+            PhotoStorage.get(profile.photoId).then(function (photo) {
+                if (!photo || !card.isConnected) return;
+
+                const photoUrl = URL.createObjectURL(photo.blob);
+                profileCardPhotoUrls.add(photoUrl);
+                portraitImage.src = photoUrl;
+                portraitImage.hidden = false;
+                initials.hidden = true;
+                previewButton.hidden = false;
+                previewButton.addEventListener("click", function () {
+                    showPhotoPreview(
+                        photo.blob,
+                        profile.name + " profile photograph"
+                    );
+                });
+            }).catch(function (error) {
+                console.error("Could not load profile photograph:", error);
+            });
+        }
 
         const relationship = document.createElement("p");
         relationship.className = "eyebrow";
@@ -222,7 +434,7 @@ function renderProfiles() {
         actions.append(editButton, deleteButton);
 
         card.append(
-            initials,
+            portrait,
             relationship,
             heading,
             background,
@@ -267,7 +479,7 @@ function updatePersonSelectors() {
 }
 
 // Edit an existing profile
-function editProfile(id) {
+async function editProfile(id) {
     const profile = profiles.find(function (item) {
         return item.id === id;
     });
@@ -277,10 +489,40 @@ function editProfile(id) {
     }
 
     editingId = id;
+    selectedProfilePhoto = null;
+    removeCurrentProfilePhoto = false;
+    profilePhotoInput.value = "";
+    clearProfilePhotoPreview();
+    setProfilePhotoMessage("");
 
     nameInput.value = profile.name;
     relationshipInput.value = profile.relationship;
     backgroundInput.value = profile.background;
+
+    if (profile.photoId) {
+        try {
+            const photo = await PhotoStorage.get(profile.photoId);
+
+            if (photo) {
+                displayProfilePhotoPreview(
+                    photo.blob,
+                    "Current profile photograph"
+                );
+            } else {
+                setProfilePhotoMessage(
+                    "The saved profile photograph is unavailable. You can choose a replacement or remove it.",
+                    "error"
+                );
+                removeProfilePhotoButton.hidden = false;
+            }
+        } catch (error) {
+            console.error("Could not load profile photograph:", error);
+            setProfilePhotoMessage(
+                "The profile photograph could not be opened.",
+                "error"
+            );
+        }
+    }
 
     profileForm.querySelector("h3").textContent =
         "Edit " + profile.name + "'s profile";
@@ -310,8 +552,7 @@ function editProfile(id) {
 }
 
 // Delete a profile
-
-function deleteProfile(id) {
+async function deleteProfile(id) {
     const profile = profiles.find(
         item => item.id === id
     );
@@ -326,6 +567,13 @@ function deleteProfile(id) {
     );
 
     if (!confirmed) return;
+
+    const ownedPhotoIds = [
+        profile.photoId,
+        ...interviewData.memories
+            .filter(memory => memory.profileId === id)
+            .flatMap(memory => memory.photoIds || [])
+    ].filter(Boolean);
 
     const nextInterviewData = {
         memories: interviewData.memories.filter(
@@ -360,6 +608,10 @@ function deleteProfile(id) {
 
     if (!saveProfiles(nextProfiles)) return;
 
+    const photoCleanup = await Promise.allSettled(
+        ownedPhotoIds.map(photoId => PhotoStorage.remove(photoId))
+    );
+
     if (editingId === id) {
         resetForm();
     }
@@ -375,7 +627,9 @@ function deleteProfile(id) {
     renderSavedMemoirs();
 
     showMessage(
-        "Family member and associated stories deleted."
+        photoCleanup.some(result => result.status === "rejected")
+            ? "Family member and stories deleted, but some photo files could not be removed."
+            : "Family member and associated stories deleted."
     );
 }
 
@@ -520,7 +774,11 @@ generateQuestionsButton.addEventListener(
                 },
                 body: JSON.stringify({
                     action: "questions",
-                    profile: profile,
+                    profile: {
+                        name: profile.name,
+                        relationship: profile.relationship,
+                        background: profile.background
+                    },
                     category: category,
                     count: count,
                     previousQuestions: previousQuestions
@@ -900,7 +1158,266 @@ function updateArchiveFilters() {
     }
 }
 
+async function saveMemoryPhotos(memoryId, files, replaceIndex = null) {
+    const selectedFiles = Array.from(files);
+    if (selectedFiles.length === 0) return;
+
+    const invalidFile = selectedFiles.find(file => validatePhotoFile(file));
+
+    if (invalidFile) {
+        archiveMessage.textContent = validatePhotoFile(invalidFile);
+        archiveMessage.className = "error-message";
+        return;
+    }
+
+    const memory = interviewData.memories.find(item => item.id === memoryId);
+    if (!memory) return;
+
+    const savedPhotoIds = [];
+    let photoCleanupWarning = false;
+
+    try {
+        for (const file of selectedFiles) {
+            savedPhotoIds.push(
+                await PhotoStorage.save(file, "memory", memoryId)
+            );
+        }
+
+        const currentPhotoIds = memory.photoIds || [];
+        const nextPhotoIds = replaceIndex === null
+            ? [...currentPhotoIds, ...savedPhotoIds]
+            : currentPhotoIds.map((photoId, index) =>
+                index === replaceIndex ? savedPhotoIds[0] : photoId
+            );
+
+        const updatedMemories = interviewData.memories.map(item =>
+            item.id === memoryId
+                ? { ...item, photoIds: nextPhotoIds }
+                : item
+        );
+
+        if (!saveInterviewData({
+            ...interviewData,
+            memories: updatedMemories
+        })) {
+            await Promise.allSettled(
+                savedPhotoIds.map(photoId => PhotoStorage.remove(photoId))
+            );
+            archiveMessage.textContent = "The photographs could not be attached.";
+            archiveMessage.className = "error-message";
+            return;
+        }
+
+        if (replaceIndex !== null && currentPhotoIds[replaceIndex]) {
+            try {
+                await PhotoStorage.remove(currentPhotoIds[replaceIndex]);
+            } catch (error) {
+                console.error("Could not remove the replaced photograph:", error);
+                photoCleanupWarning = true;
+            }
+        }
+
+        archiveMessage.textContent = photoCleanupWarning
+            ? "Photographs saved, but the replaced file could not be removed."
+            : "Photographs saved with this memory.";
+        archiveMessage.className = photoCleanupWarning
+            ? "error-message"
+            : "success-message";
+        renderArchive();
+    } catch (error) {
+        console.error("Could not save memory photographs:", error);
+        await Promise.allSettled(
+            savedPhotoIds.map(photoId => PhotoStorage.remove(photoId))
+        );
+        archiveMessage.textContent =
+            "The photographs could not be saved. Your memory is unchanged.";
+        archiveMessage.className = "error-message";
+    }
+}
+
+async function removeMemoryPhoto(memoryId, photoId) {
+    if (!window.confirm("Remove this photograph from the memory?")) return;
+
+    const memory = interviewData.memories.find(item => item.id === memoryId);
+    if (!memory) return;
+
+    const nextPhotoIds = (memory.photoIds || []).filter(
+        savedId => savedId !== photoId
+    );
+    const updatedMemories = interviewData.memories.map(item =>
+        item.id === memoryId
+            ? { ...item, photoIds: nextPhotoIds }
+            : item
+    );
+
+    if (!saveInterviewData({
+        ...interviewData,
+        memories: updatedMemories
+    })) {
+        archiveMessage.textContent = "The photograph could not be removed.";
+        archiveMessage.className = "error-message";
+        return;
+    }
+
+    try {
+        await PhotoStorage.remove(photoId);
+        archiveMessage.textContent = "Photograph removed.";
+        archiveMessage.className = "success-message";
+    } catch (error) {
+        console.error("Could not remove photo file:", error);
+        archiveMessage.textContent =
+            "The photograph was detached, but its file could not be removed.";
+        archiveMessage.className = "error-message";
+    }
+
+    renderArchive();
+}
+
+async function downloadMemoryPhoto(photoId) {
+    try {
+        const photo = await PhotoStorage.get(photoId);
+        if (!photo) throw new Error("Photograph is unavailable.");
+
+        const downloadUrl = URL.createObjectURL(photo.blob);
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = photo.name || "family-photograph";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(function () {
+            URL.revokeObjectURL(downloadUrl);
+        }, 1000);
+    } catch (error) {
+        console.error("Could not download photograph:", error);
+        archiveMessage.textContent =
+            "This photograph is unavailable for download.";
+        archiveMessage.className = "error-message";
+    }
+}
+
+function renderMemoryPhotos(memory, section) {
+    const heading = document.createElement("h4");
+    heading.textContent = "Photographs";
+
+    const gallery = document.createElement("div");
+    gallery.className = "photo-gallery";
+
+    const photoIds = memory.photoIds || [];
+
+    if (photoIds.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.textContent = "No photographs attached yet.";
+        gallery.appendChild(emptyMessage);
+    }
+
+    photoIds.forEach(function (photoId, index) {
+        const item = document.createElement("div");
+        item.className = "photo-item";
+
+        const previewButton = document.createElement("button");
+        previewButton.type = "button";
+        previewButton.className = "photo-preview-button";
+        previewButton.setAttribute(
+            "aria-label",
+            "Preview photograph " + (index + 1) + " for this memory"
+        );
+
+        const image = document.createElement("img");
+        image.alt = "Memory photograph " + (index + 1);
+        image.hidden = true;
+
+        const unavailable = document.createElement("span");
+        unavailable.className = "photo-unavailable";
+        unavailable.textContent = "Photograph unavailable";
+
+        previewButton.append(image, unavailable);
+
+        const actions = document.createElement("div");
+        actions.className = "photo-item-actions";
+
+        const downloadButton = document.createElement("button");
+        downloadButton.type = "button";
+        downloadButton.className = "secondary";
+        downloadButton.textContent = "Download";
+        downloadButton.disabled = true;
+        downloadButton.addEventListener("click", function () {
+            downloadMemoryPhoto(photoId);
+        });
+
+        const replaceLabel = document.createElement("label");
+        replaceLabel.className = "photo-replace-label";
+        replaceLabel.textContent = "Replace";
+
+        const replaceInput = document.createElement("input");
+        replaceInput.type = "file";
+        replaceInput.accept = "image/jpeg,image/png,image/webp";
+        replaceInput.setAttribute("aria-label", "Replace photograph " + (index + 1));
+        replaceInput.addEventListener("change", function () {
+            if (replaceInput.files.length) {
+                saveMemoryPhotos(memory.id, replaceInput.files, index);
+            }
+            replaceInput.value = "";
+        });
+        replaceLabel.appendChild(replaceInput);
+
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "delete-button";
+        removeButton.textContent = "Remove";
+        removeButton.addEventListener("click", function () {
+            removeMemoryPhoto(memory.id, photoId);
+        });
+
+        actions.append(downloadButton, replaceLabel, removeButton);
+        item.append(previewButton, actions);
+        gallery.appendChild(item);
+
+        PhotoStorage.get(photoId).then(function (photo) {
+            if (!photo || !item.isConnected) return;
+
+            const photoUrl = URL.createObjectURL(photo.blob);
+            memoryPhotoUrls.add(photoUrl);
+            image.src = photoUrl;
+            image.hidden = false;
+            unavailable.hidden = true;
+            downloadButton.disabled = false;
+            previewButton.addEventListener("click", function () {
+                showPhotoPreview(
+                    photo.blob,
+                    "Photograph " + (index + 1) + " attached to this memory"
+                );
+            });
+        }).catch(function (error) {
+            console.error("Could not load memory photograph:", error);
+        });
+    });
+
+    const addControl = document.createElement("div");
+    addControl.className = "photo-add-control";
+
+    const addLabel = document.createElement("label");
+    addLabel.textContent = "Add photographs";
+
+    const addInput = document.createElement("input");
+    addInput.type = "file";
+    addInput.multiple = true;
+    addInput.accept = "image/jpeg,image/png,image/webp";
+    addInput.setAttribute("aria-label", "Add photographs to this memory");
+    addInput.addEventListener("change", function () {
+        if (addInput.files.length) {
+            saveMemoryPhotos(memory.id, addInput.files);
+        }
+        addInput.value = "";
+    });
+    addLabel.appendChild(addInput);
+    addControl.appendChild(addLabel);
+
+    section.replaceChildren(heading, gallery, addControl);
+}
+
 function renderArchive() {
+    revokePhotoUrls(memoryPhotoUrls);
     memoryList.replaceChildren();
 
     const memories = interviewData.memories.filter(function (memory) {
@@ -976,10 +1493,15 @@ function renderArchive() {
         actions.className = "memory-actions";
         actions.append(editButton, deleteButton);
 
+        const photoSection = document.createElement("section");
+        photoSection.className = "memory-photos";
+        renderMemoryPhotos(memory, photoSection);
+
         card.append(
             category,
             question,
             answer,
+            photoSection,
             date,
             actions
         );
@@ -1054,10 +1576,13 @@ function editMemory(memory, card) {
     textarea.focus();
 }
 
-function deleteMemory(id) {
+async function deleteMemory(id) {
     if (!window.confirm(
         "Are you sure you want to delete this memory?"
     )) return;
+
+    const memory = interviewData.memories.find(item => item.id === id);
+    const photoIds = memory?.photoIds || [];
 
     const remainingMemories = interviewData.memories.filter(
         memory => memory.id !== id
@@ -1073,8 +1598,18 @@ function deleteMemory(id) {
         return;
     }
 
-    archiveMessage.textContent = "Memory deleted.";
-    archiveMessage.className = "success-message";
+    const cleanupResults = await Promise.allSettled(
+        photoIds.map(photoId => PhotoStorage.remove(photoId))
+    );
+
+    archiveMessage.textContent = cleanupResults.some(
+        result => result.status === "rejected"
+    )
+        ? "Memory deleted, but some photo files could not be removed."
+        : "Memory deleted.";
+    archiveMessage.className = cleanupResults.some(
+        result => result.status === "rejected"
+    ) ? "error-message" : "success-message";
 
     renderArchive();
     updateMemoryCounts();
@@ -1286,8 +1821,13 @@ generateMemoirButton.addEventListener(
                 },
                 body: JSON.stringify({
                     action: "memoir",
-                    profile: profile,
-                    memories: memories
+                    profile: { name: profile.name },
+                    memories: memories.map(memory => ({
+                        category: memory.category,
+                        question: memory.question,
+                        answer: memory.answer,
+                        createdAt: memory.createdAt
+                    }))
                 })
             });
 
