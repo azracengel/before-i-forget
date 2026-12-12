@@ -44,6 +44,9 @@ Each profile contains:
 - Name
 - Relationship
 - Optional background information
+- Optional profile photograph
+
+Users can add or replace a photograph while creating or editing a profile, or remove it. Profile photographs appear on the corresponding family member card.
 
 ### 2. Guided AI Interviews
 
@@ -79,8 +82,12 @@ Users can:
 - Filter memories by family member and category.
 - Edit saved answers.
 - Delete memories after confirming the action.
+- Attach multiple photographs to a saved memory.
+- Preview, replace, remove, and download each attached photograph individually.
 
 Memories are created through guided interviews rather than through a separate manual memory form.
+
+Photographs may be attached to a memory after it is saved in the archive.
 
 ### 4. AI Memoir Generator
 
@@ -96,11 +103,13 @@ Users can review, edit, and save the memoir.
 
 ### 5. Persistent Data
 
-Profiles, interviews, memories, and saved memoirs are stored using localStorage.
+Profiles, interviews, memories, and saved memoirs are stored using localStorage. Profile photographs and memory photographs are stored as image files in IndexedDB; localStorage records keep only their image IDs.
 
 Information remains available after refreshing or reopening the application in the same browser.
 
 The application does not require an account or login.
+
+Photographs remain local to the browser and are never included in requests to the AI service. Existing profiles, memories, and unfinished interviews remain intact when photo support is added.
 
 ## Product Decisions From the AI Interview
 
@@ -110,11 +119,13 @@ I chose to display one question at a time instead of displaying all five questio
 
 I want the experience to feel like a personal conversation rather than a questionnaire.
 
-### Decision 2: Written Memories Only
+### Decision 2: Written Memories With Optional Photographs
 
-I chose written memories instead of written memories with photographs.
+I decided to add optional photographs to family profiles and saved memories.
 
-This keeps the initial application manageable and allows me to focus on making the core features reliable.
+Photograph files are stored locally in IndexedDB to avoid localStorage size limits. Profile and memory records store references to those files. This keeps photographs private to the browser and separate from the AI features.
+
+JPEG, PNG, and WebP files are accepted, with a maximum size of 5 MiB per photograph. Memory attachments have no fixed count limit. Users can preview, replace, remove, or download individual photographs. Existing text data and unfinished interviews remain compatible and are not rewritten during photo storage setup.
 
 ### Decision 3: First-Person Memoir
 
@@ -145,6 +156,10 @@ As an international student, sometimes I only have a few minutes to talk to my f
 I want users to have the option to choose between 3, 5, or 10 interview questions depending on how much time they have.
 
 I believe this makes the application more flexible, personal, and realistic for everyday use.
+
+### Decision 7: Private Local Photo Storage
+
+I chose IndexedDB for photograph files because image data should not be stored in localStorage. Only image IDs are kept with the existing profile and memory records. The AI request payloads remain unchanged and never contain photographs.
 
 
 ## AI Requirements
@@ -177,6 +192,8 @@ The application stores:
 - Memory categories
 - Recording dates
 - Generated memoirs
+- Profile and memory photograph references in localStorage
+- Photograph files in browser IndexedDB
 
 Data is stored locally in the user's browser.
 
@@ -184,7 +201,7 @@ The application will explain that selected information is sent to an external AI
 
 Users should only share information they have permission to share.
 
-Local storage is not encrypted, synchronized, or backed up by the application.
+Local storage and photographs are not encrypted, synchronized, or backed up by the application. Photographs may be removed if the user clears browser data. Missing files and browser storage failures must not erase text profiles, memories, or interview progress.
 
 ## Application States
 
@@ -220,6 +237,9 @@ Do not delete existing memories or interview progress.
 
 Display long memoirs in a readable format without horizontal scrolling or overlapping elements.
 
+### Photo Errors
+Display a helpful message for unsupported or oversized files, failed uploads, unavailable photographs, and IndexedDB storage errors. Keep existing text data and interview progress available. Never send photographs to the AI service.
+
 ## Acceptance Criteria
 
 - Users can create, edit, and delete profiles.
@@ -232,6 +252,11 @@ Display long memoirs in a readable format without horizontal scrolling or overla
 - Failed AI requests display an error and allow retrying.
 - Long responses remain readable.
 - The application works on phones and laptops.
+- Users can add, edit, and remove optional profile photographs.
+- Users can attach multiple photographs to a saved memory and preview, replace, remove, and download them individually.
+- Only JPEG, PNG, and WebP photographs up to 5 MiB each are accepted.
+- Photograph files persist across refreshes in IndexedDB and are not sent to the AI service.
+- Photo failures do not remove profiles, memories, or unfinished interviews.
 - The live website is accessible without signing in.
 - Every fetch uses try/catch and checks response.ok.
 - No API keys appear in the repository.
@@ -246,11 +271,12 @@ I will record what they tried and where they struggled.
 
 I will make at least one improvement based on their actual experience and link the corresponding commit in README.md.
 
+Photo feature verification must also cover valid and invalid file types, the 5 MiB size limit, upload and storage failures, replacement/removal/download, refresh persistence, missing image references, and responsive use on a phone and laptop. These checks are pending until performed and recorded in README.md.
+
 ## Later List
 
-The following features are outside the initial project scope:
+The following features remain outside the project scope:
 
-- Family photograph uploads
 - Voice recordings
 - Downloadable memoir books
 - Sharing memories with family members

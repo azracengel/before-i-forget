@@ -81,6 +81,7 @@ The empty state invites the user to create their first family member profile.
 
 Each card displays:
 
+- The profile photograph, or the existing initials fallback when no photograph is available
 - Family member name
 - Relationship
 - Number of saved memories
@@ -121,8 +122,13 @@ Each card contains:
 - Interview question
 - Written answer
 - Recording date
+- An attachments area for the memory's photographs
 - Edit button
 - Delete button
+
+Users can add multiple JPEG, PNG, or WebP photographs to a saved memory. Each attachment has a preview and individual replace, remove, and download actions. A profile photograph can be selected in the profile form and previewed before saving; editing allows it to be replaced or removed.
+
+Photo controls use the existing paper-card styling, ivory background, burgundy actions, sage accents, and established typography. Use responsive image grids with bounded thumbnail dimensions and `object-fit: cover`; previews must not stretch the card or cause horizontal scrolling. Native file inputs remain labeled and keyboard accessible. Errors for unsupported type, files over 5 MiB, failed uploads, missing images, and storage problems appear beside the relevant control and are also announced to assistive technology.
 
 Filters allow users to select a family member and memory category.
 
@@ -190,6 +196,7 @@ On mobile:
 - Keep navigation accessible.
 - Use touch targets of at least 44px.
 - Prevent horizontal scrolling.
+- Let photo thumbnails wrap into a compact grid and keep each attachment action reachable with a 44px minimum touch target.
 
 ## Accessibility
 
@@ -199,6 +206,7 @@ On mobile:
 - Provide visible keyboard focus.
 - Make buttons keyboard accessible.
 - Announce loading, success, and error messages.
+- Give photographs descriptive alternative text based on the family member or memory context, and provide accessible names for preview, replace, remove, and download controls.
 - Do not communicate important information using color alone.
 
 ## Design Rules

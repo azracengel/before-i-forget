@@ -65,6 +65,11 @@ The application helps users preserve family stories through guided interviews, s
 ## Data Rules
 
 - Use localStorage for profiles, memories, interview progress, and memoirs.
+- Store profile and memory photograph files in IndexedDB; keep only image IDs in localStorage records.
+- Accept JPEG, PNG, and WebP photographs up to 5 MiB each. Validate type and size before storage.
+- Keep photographs local to the browser and never include them in AI API requests.
+- Preserve existing profile, memory, and unfinished interview data when adding photo references.
+- Handle missing images and IndexedDB errors without deleting related text data; remove stored files when their owning profile, memory, or attachment is deleted.
 - Assign unique identifiers to saved records.
 - Keep memories associated with the correct family member.
 - Validate data before saving.
@@ -93,6 +98,8 @@ The application helps users preserve family stories through guided interviews, s
 - Test failed AI requests.
 - Test missing inputs.
 - Test long AI responses.
+- Test photo type and size validation, upload/storage errors, preview, replacement, removal, individual download, and persistence after refresh.
+- Verify missing photo records do not break profile or memory rendering and photographs are absent from AI request payloads.
 - Test the deployed application in a private browser window.
 - Test on both a phone and a laptop.
 - Repeat AI tests whenever the AI instructions change.

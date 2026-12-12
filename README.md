@@ -23,7 +23,9 @@ Sometimes we forget to ask our parents and grandparents about their childhood, d
 - Preserve, edit, filter, and delete memories in the Family Archive.
 - Generate first-person AI-assisted memoirs from selected memories.
 - Review, edit, and save generated memoirs.
-- Automatically preserve saved information using browser localStorage.
+- Add optional profile photographs and attach multiple photographs to saved memories.
+- Preview, replace, remove, and download memory photographs individually.
+- Automatically preserve text data using localStorage and photograph files using IndexedDB.
 
 ## How to Use
 
@@ -43,7 +45,8 @@ Sometimes we forget to ask our parents and grandparents about their childhood, d
 - HTML: Website structure and content.
 - CSS: Visual design and responsive layout.
 - JavaScript: Application functionality, validation, interviews, memory management, and AI integration.
-- localStorage: Stores family profiles, interview progress, memories, and memoirs in the user's browser.
+- localStorage: Stores family profiles, interview progress, memories, memoirs, and photo references in the user's browser.
+- IndexedDB: Stores JPEG, PNG, and WebP photograph files locally, up to 5 MiB per file.
 - OpenRouter API: Generates personalized interview questions and memoir drafts.
 - Vercel Serverless Functions: Handles AI requests without exposing the API key to the browser.
 - GitHub: Version control and project development history.
@@ -69,11 +72,13 @@ The production API key is stored in Vercel environment variables rather than in 
 
 ## Data and Privacy
 
-Family profiles, interview progress, memories, and saved memoirs are stored locally in the user's browser.
+Family profiles, interview progress, memories, and saved memoirs are stored locally in the user's browser. Profile and memory photographs are stored locally in IndexedDB; localStorage records contain only image IDs.
 
 Visitors using different browsers or devices do not automatically have access to each other's saved information.
 
 The application does not require an account and does not synchronize information between devices.
+
+Photographs are not sent to the external AI service. They remain available after refresh in the same browser, but they are not encrypted, backed up, or synchronized. Clearing browser data may delete them. Existing text data and unfinished interviews are retained when photo support is used.
 
 Selected profile information and memories are sent to an external AI service when generating questions or memoirs. Users should only share information they have permission to share.
 
@@ -84,6 +89,19 @@ Users should review AI-generated content before saving it because AI can make as
 **Final testing date:** December 7, 2026
 
 **Live URL:** https://before-i-forget-eight.vercel.app/
+
+### Photo Feature Tests
+
+Status: Not yet performed. Do not treat these checks as passed until they are completed on the updated application.
+
+- Add, edit, remove, and refresh a profile photograph; confirm the profile card displays it or gracefully shows initials if it is unavailable.
+- Attach multiple JPEG, PNG, and WebP files to one memory; preview and individually download each one.
+- Replace and remove one attachment; confirm other attachments and the written memory remain unchanged.
+- Reject an unsupported file type and a file larger than 5 MiB with a clear message.
+- Refresh and confirm profile and memory photographs remain available.
+- Exercise failed upload, IndexedDB storage failure, and missing-image cases; confirm profile, memory, and unfinished interview text remains available.
+- Confirm photographs are not included in AI request payloads.
+- Complete these checks on phone and laptop layouts.
 
 I repeated the application tests on the latest deployed version after implementing the View Saved Memories button. I tested the website using Chrome in an incognito window and checked the mobile version on my phone.
 

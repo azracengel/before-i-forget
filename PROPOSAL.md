@@ -39,7 +39,7 @@ I want to create something that encourages meaningful conversations and allows p
 
 ## What the User Does
 
-The user starts by creating a profile for a loved one by entering their name, relationship, and optional background information.
+The user starts by creating a profile for a loved one by entering their name, relationship, optional background information, and an optional photograph.
 
 The user then selects a category they would like to explore, such as childhood, family traditions, dreams, relationships, or life lessons.
 
@@ -47,7 +47,7 @@ After selecting a category, the user clicks a button to generate personalized in
 
 The user can ask these questions to their loved one, record their answers, and save them in a digital memory archive.
 
-The user can view, edit, delete, and filter previously saved memories.
+The user can view, edit, delete, and filter previously saved memories, and attach multiple photographs to an individual memory.
 
 Once the user has collected several memories, they can select the memories they want to include and ask AI to turn them into a meaningful life story.
 
@@ -69,6 +69,8 @@ The application will collect and store:
 The information will be entered manually by the user.
 
 Family profiles, memories, and generated stories will be stored in the browser using localStorage so that the user can access them again after refreshing or reopening the application in the same browser.
+
+Photograph files will be stored locally in IndexedDB, with image IDs referenced from localStorage records. JPEG, PNG, and WebP files up to 5 MiB each are supported. Images remain in the browser and are never sent to the AI service. This storage addition does not migrate or replace existing text data or unfinished interviews.
 
 The application will use an AI model through a server-side Vercel function to generate personalized interview questions and life stories.
 
@@ -153,6 +155,18 @@ The application should be able to display long AI-generated responses without br
 Test: Add several detailed memories and request a detailed life story. View the result on both a laptop and a phone.
 
 Expected result: The generated story remains readable, wraps correctly, and does not overlap other elements or create horizontal scrolling.
+
+### Photo Attachment State
+
+Test: Add a profile photograph and multiple photographs to a saved memory. Preview, replace, remove, and individually download attachments, then refresh the page.
+
+Expected result: Valid JPEG, PNG, and WebP files up to 5 MiB are accepted and remain available after refresh. Unsupported and oversized files produce a friendly error. Removing or replacing an image affects only the selected image, and text records remain intact.
+
+### Photo Storage Failure State
+
+Test: Deny or simulate IndexedDB write failure, then open a record whose referenced image is missing.
+
+Expected result: A helpful message appears; profile, memory, and interview text remains available; missing previews use a graceful fallback; and photographs are not sent to the AI service.
 
 ## AI Feature Tests
 
